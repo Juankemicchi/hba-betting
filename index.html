@@ -17,7 +17,7 @@
   <link rel="dns-prefetch" href="https://hba-backend.onrender.com">
   <link rel="preconnect" href="https://media.api-sports.io">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js" integrity="sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #080c16;
@@ -110,6 +110,11 @@
     .step button { width: 22px; height: 26px; border: 0; background: transparent; color: var(--text); cursor: pointer; font-size: .95rem; }
     .step button:hover { background: #1e2d4d; }
     .step span { min-width: 34px; text-align: center; font-size: .8rem; font-variant-numeric: tabular-nums; }
+    .step input.line-in { width: 52px; height: 26px; border: 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); background: transparent; color: var(--text); text-align: center; font-size: .8rem; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; padding: 0; }
+    .step input.line-in::-webkit-outer-spin-button, .step input.line-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .step input.line-in:focus { outline: 1px solid var(--blue, #5b8cff); }
+    .line-src { font-size: .68rem; color: var(--muted); margin-top: 2px; }
+    .chips.loading { opacity: .45; pointer-events: none; }
     .seg.yesno button { padding: 5px 10px; font-size: .78rem; }
     .lean.SI { background: rgba(46,229,157,.12); color: var(--green); }
     .lean.NO { background: rgba(255,77,106,.12); color: var(--red); }
@@ -801,9 +806,23 @@ function sparkSvg(values) {
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="#5b8cff" stroke-width="1.6" points="${pts}"/></svg>`;
 }
 
+let navSeq = 0; // v19: every navigation bumps this; late responses from an older view are dropped
 function setSport(name) {
   if (name !== "nba" && name !== "football") return;
+  const changed = sport !== name;
   sport = name;
+  navSeq++;
+  if (changed) {
+    // v19: never leave the other sport's chips clickable while this one loads.
+    const chipsEl = document.getElementById("chips");
+    if (name === "nba") {
+      if (nbaTeams.length) renderNbaChips();
+      else { chipsEl.innerHTML = '<span class="hint">Cargando equipos NBA…</span>'; }
+    } else {
+      renderChips();
+    }
+    document.getElementById("home").innerHTML = "";
+  }
   document.getElementById("tab-nba").classList.toggle("active", name === "nba");
   document.getElementById("tab-football").classList.toggle("active", name === "football");
   document.getElementById("ft-search-wrap").classList.remove("hidden");
@@ -829,7 +848,15 @@ function renderChips() {
   ).join("");
 }
 
+let leagueReq = { id: null, p: null };
 async function loadLeague(id) {
+  if (sport !== "football") return; // v19: a stale football chip cannot load football on the NBA tab
+  if (leagueReq.id === id && leagueReq.p) return leagueReq.p; // v19: dedupe identical in-flight loads
+  leagueReq = { id, p: loadLeagueInner(id) };
+  try { return await leagueReq.p; } finally { if (leagueReq.id === id) leagueReq.p = null; }
+}
+async function loadLeagueInner(id) {
+  const seq = ++navSeq;
   currentLeague = id;
   dashState = null;
   document.getElementById("dash").classList.add("hidden");
@@ -841,6 +868,7 @@ async function loadLeague(id) {
   try {
     const res = await fetch(`${API_BASE}/api/football/teams?league=${id}`);
     const data = await res.json();
+    if (seq !== navSeq || sport !== "football") return;
     if (!res.ok) { setStatus(formatError(data), true); return; }
     currentTeams = data.teams || [];
     setStatus(`${data.league_name || ""} · temporada ${data.season || ""}`.trim());
@@ -947,6 +975,8 @@ function renderNbaTeamGrid(teams) {
 }
 
 async function loadNbaHome() {
+  if (sport !== "nba") return;
+  const seq = ++navSeq;
   dashState = null;
   document.getElementById("dash").classList.add("hidden");
   document.getElementById("ft-toolbar").classList.add("hidden");
@@ -956,6 +986,7 @@ async function loadNbaHome() {
   try {
     const res = await fetch(`${API_BASE}/api/nba/teams`);
     const data = await res.json();
+    if (seq !== navSeq || sport !== "nba") return;
     if (!res.ok) { setStatus(formatError(data), true); return; }
     nbaTeams = currentTeams = data.teams || [];
     renderNbaChips();
@@ -967,6 +998,8 @@ async function loadNbaHome() {
 }
 
 async function openNbaTeam(id, name) {
+  if (sport !== "nba") return;
+  const seq = ++navSeq;
   document.getElementById("dash").classList.add("hidden");
   document.getElementById("ft-toolbar").classList.add("hidden");
   dashState = null;
@@ -977,6 +1010,7 @@ async function openNbaTeam(id, name) {
   try {
     const res = await fetch(`${API_BASE}/api/nba/roster?team_id=${encodeURIComponent(id)}`);
     const data = await res.json();
+    if (seq !== navSeq || sport !== "nba") return;
     if (!res.ok) { setStatus(formatError(data), true); return; }
     const team = data.team || { id, name };
     const players = data.players || [];
@@ -995,14 +1029,16 @@ async function openNbaTeam(id, name) {
   }
 }
 
-async function openNbaPlayer(id, name, teamId, keepToolbar, teamName) {
+async function openNbaPlayer(id, name, teamId, keepToolbar, teamName, forceRefresh) {
+  if (sport !== "nba") return;
+  const seq = ++navSeq;
   document.getElementById("home").innerHTML = "";
   document.getElementById("dash").classList.remove("hidden");
   dashState = { kind: "nba", id, name, teamId, teamName: teamName || (dashState && dashState.teamName) };
   renderFtToolbar("nba");
   const params = ftParams();
   const body = { player_id: id, player: name, last_n: params.last_n, include_ai: false };
-  const cached = readStatsCache("nba", body);
+  const cached = forceRefresh ? null : readStatsCache("nba", body);
   if (cached) {
     dashState.payload = cached;
     dashState.market = cached.primary;
@@ -1012,8 +1048,10 @@ async function openNbaPlayer(id, name, teamId, keepToolbar, teamName) {
     setStatus(`Cargando estadísticas de ${name}…`);
   }
   try {
-    const res = await fetch(`${API_BASE}/api/nba/analyze/player`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+    if (forceRefresh) setStatus(`Actualizando datos de ${name}…`);
+    const res = await fetch(`${API_BASE}/api/nba/analyze/player`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(forceRefresh ? Object.assign({}, body, { refresh: true }) : body) });
     const data = await res.json();
+    if (seq !== navSeq || sport !== "nba") return;
     if (!res.ok) { if (!cached) setStatus(formatError(data), true); return; }
     if ((!(data.team && data.team.name)) && dashState.teamName) {
       data.team = Object.assign({}, data.team || {}, { name: dashState.teamName });
@@ -1083,7 +1121,7 @@ function refreshCurrent() {
   if (!dashState) return;
   if (dashState.kind === "team") openTeam(dashState.id, dashState.name, true);
   if (dashState.kind === "player") openPlayer(dashState.id, dashState.name, dashState.teamId, true);
-  if (dashState.kind === "nba") openNbaPlayer(dashState.id, dashState.name, dashState.teamId, true);
+  if (dashState.kind === "nba") openNbaPlayer(dashState.id, dashState.name, dashState.teamId, true, null, true);
 }
 
 
@@ -1102,6 +1140,8 @@ function writeStatsCache(kind, body, data) {
 }
 
 async function openTeam(id, name, keepToolbar) {
+  if (sport !== "football") return;
+  const seq = ++navSeq;
   document.getElementById("home").innerHTML = "";
   document.getElementById("dash").classList.remove("hidden");
   dashState = { kind: "team", id, name, opponent: ((document.getElementById("ft-opp")||{}).value||"").trim() };
@@ -1120,6 +1160,7 @@ async function openTeam(id, name, keepToolbar) {
   try {
     const res = await fetch(`${API_BASE}/api/football/analyze/team`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
     const data = await res.json();
+    if (seq !== navSeq || sport !== "football") return;
     if (!res.ok) { setStatus(formatError(data), true); return; }
     if ((!(data.team && data.team.name)) && dashState.teamName) {
       data.team = Object.assign({}, data.team || {}, { name: dashState.teamName });
@@ -1136,6 +1177,8 @@ async function openTeam(id, name, keepToolbar) {
 }
 
 async function openPlayer(id, name, teamId, keepToolbar) {
+  if (sport !== "football") return;
+  const seq = ++navSeq;
   document.getElementById("home").innerHTML = "";
   document.getElementById("dash").classList.remove("hidden");
   dashState = { kind: "player", id, name, teamId };
@@ -1154,6 +1197,7 @@ async function openPlayer(id, name, teamId, keepToolbar) {
   try {
     const res = await fetch(`${API_BASE}/api/football/analyze/player`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
     const data = await res.json();
+    if (seq !== navSeq || sport !== "football") return;
     if (!res.ok) { if (!cached) setStatus(formatError(data), true); return; }
     if ((!(data.team && data.team.name)) && dashState.teamName) {
       data.team = Object.assign({}, data.team || {}, { name: dashState.teamName });
@@ -1186,6 +1230,23 @@ async function loadSquad(teamId) {
   } catch (e) {}
 }
 
+function snapLine(n) {
+  // nearest x.5 line (33 -> 33.5, 33.4 -> 33.5, 33.6 -> 33.5, 34 -> 34.5), minimum 0.5
+  const x = Number(n);
+  if (!Number.isFinite(x)) return 0.5;
+  return Math.max(0.5, Math.floor(x) + 0.5);
+}
+function lineSourceNote(market, data) {
+  if (!market || market.kind === "yesno") return "";
+  const src = market.line_source;
+  if (src === "mercado") {
+    const ev = (data && data.market && data.market.event) || {};
+    return `<div class="line-src">Línea de mercado (${escapeHtml((data.market && data.market.source) || "casa")})${ev.opponent ? " · próximo vs " + escapeHtml(ev.opponent) : ""}</div>`;
+  }
+  if (src === "promedio") return `<div class="line-src">Sin línea de mercado publicada: línea = promedio del jugador (${escapeHtml(String(market.games || ""))} partidos), redondeado a .5. Escribe la de tu casa.</div>`;
+  if (src === "usuario") return `<div class="line-src">Línea elegida por ti${market.market_line != null ? " · mercado " + escapeHtml(String(market.market_line)) : ""}</div>`;
+  return "";
+}
 function snapHalf(n) {
   const x = Number(n);
   if (!Number.isFinite(x)) return 0.5;
@@ -1237,7 +1298,7 @@ function clientRecommend(market) {
   let conf;
   if (games < 5) conf = 2;
   else if (lean === "NEUTRAL") conf = (hit >= 45 && hit <= 55) ? 3 : 2;
-  else if ((hit >= 75 && games >= 8) || (market.kind === "yesno" && (market.yes_rate >= 75 || market.yes_rate <= 25) && games >= 8)) conf = 5;
+  else if ((Math.max(hit, 100 - hit) >= 75 && games >= 8) || (market.kind === "yesno" && (market.yes_rate >= 75 || market.yes_rate <= 25) && games >= 8)) conf = 5; // v19: symmetric OVER/UNDER
   else if (hit >= 65 || hit <= 35) conf = 4;
   else conf = 3;
   return { lean, confidence: conf, market: market.key, label: market.label, line: market.kind === "yesno" ? (market.side || market.line) : line, hit_rate: hit, avg };
@@ -1256,7 +1317,7 @@ function renderGauge(pct) {
 }
 function renderStars(n) {
   const c = Math.max(1, Math.min(5, Number(n) || 1));
-  return `<div class="stars">${"★".repeat(c)}${"☆".repeat(5-c)}</div>`;
+  return `<div class="hint" style="margin-top:6px">Fuerza de la tendencia</div><div class="stars" title="Fuerza de la tendencia: ${c}/5" aria-label="Fuerza de la tendencia ${c} de 5">${"★".repeat(c)}${"☆".repeat(5-c)}</div>`;
 }
 function renderAI(text, pending) {
   if (pending || !text) return `<div class="card ai" id="ai-card"><h3>Análisis de IA</h3><p class="hint">Generando análisis…</p></div>`;
@@ -1342,7 +1403,7 @@ function fetchInsight(expectedKey) {
     no_rate: market.no_rate,
     lean: rec.lean,
     confidence: rec.confidence,
-    values: (market.values || []).slice(0, 10),
+    values: (market.values || []).slice(0, 25),
     last_n: data.last_n,
     venue: data.venue || "all",
     opponent: dashState.opponent || null,
@@ -1407,7 +1468,9 @@ function renderFromState() {
   const lean = leanRaw === "SÍ" ? "SI" : leanRaw;
   const leanPretty = lean === "SI" ? "SÍ" : lean;
   const leanLine = isYesNo ? "" : (market ? market.line : "");
-  const leanLabel = market ? `${leanPretty}${leanLine !== "" ? " " + leanLine : ""} ${market.label}` : leanPretty;
+  const leanLabel = lean === "NEUTRAL"
+    ? (market ? `Sin tendencia clara · ${market.label}${leanLine !== "" ? " " + leanLine : ""}` : "Sin tendencia clara")
+    : (market ? `${leanPretty}${leanLine !== "" ? " " + leanLine : ""} ${market.label}` : leanPretty);
 
   const formHint = !isPlayer && data.record
     ? `${data.record.wins}W-${data.record.draws}E-${data.record.losses}D`
@@ -1425,7 +1488,7 @@ function renderFromState() {
       : (m.avg == null ? "–" : m.avg + " avg");
     const lineCtl = m.kind === "yesno"
       ? `<div class="seg yesno" data-key="${m.key}"><button type="button" data-side="yes" class="${(m.side||m.line)!=="no"?"active":""}">Sí</button><button type="button" data-side="no" class="${(m.side||m.line)==="no"?"active":""}">No</button></div>`
-      : `<div class="step" data-key="${m.key}"><button type="button" data-dir="-1">−</button><span>${m.line}</span><button type="button" data-dir="1">+</button></div>`;
+      : `<div class="step" data-key="${m.key}"><button type="button" data-dir="-1" aria-label="Bajar línea">−</button><input class="line-in" type="number" inputmode="decimal" step="1" min="0.5" value="${m.line}" aria-label="Línea ${escapeHtml(m.label)}"><button type="button" data-dir="1" aria-label="Subir línea">+</button></div>`;
     return `<div class="prop${active}" data-key="${m.key}">
       <div class="name">${escapeHtml(m.label)}</div>
       <div class="avg">${avgTxt}</div>
@@ -1481,8 +1544,11 @@ function renderFromState() {
           <div class="hint">${escapeHtml(sub)}</div>
           ${renderGauge(pct)}
           ${renderStars(rec.confidence)}
-          <div class="lean ${lean}">LEAN ${escapeHtml(leanLabel)}</div>
+          <div class="hint" style="margin-top:8px">Tendencia de los datos</div>
+          <div class="lean ${lean}">${escapeHtml(leanLabel)}</div>
           <div class="hint" style="margin-top:8px">${isYesNo ? `Sí ${market && market.yes_rate != null ? market.yes_rate + "%" : "–"} · No ${market && market.no_rate != null ? market.no_rate + "%" : "–"}` : `Promedio ${market && market.avg != null ? market.avg : "–"} vs línea ${market ? market.line : "–"}`}</div>
+          ${lineSourceNote(market, data)}
+          <div class="hint" style="margin-top:8px;font-size:.7rem">Datos históricos, no una recomendación. +18. Apuesta bajo tu propia responsabilidad.</div>
         </div>
         ${renderAI((insightCache.has(insightKey()) ? insightCache.get(insightKey()) : null), !insightCache.has(insightKey()))}
         ${isPlayer ? '' : '<div class="card" id="squad-card"></div>'}
@@ -1492,8 +1558,27 @@ function renderFromState() {
   if (!isPlayer && currentSquad.length) loadSquad(dashState.id);
   else if (!isPlayer) { /* squad loading */ }
 
+  dash.querySelectorAll(".step input.line-in").forEach(inp => {
+    // v19: type the bookmaker's line directly (33.5). Lines always end in .5 (no push), so
+    // a typed 33 becomes 33.5; the arrows/± move between .5 lines.
+    const apply = () => {
+      const key = inp.parentElement.dataset.key;
+      const raw = String(inp.value || "").replace(",", ".");
+      const n = Number(raw);
+      if (!raw || !Number.isFinite(n) || n <= 0) { inp.value = (dashState.payload.stats[key] || {}).line; return; }
+      const line = snapLine(n);
+      if (line === Number((dashState.payload.stats[key] || {}).line)) { inp.value = line; return; }
+      dashState.payload.stats[key] = recomputeMarket(dashState.payload.stats[key], line);
+      dashState.payload.stats[key].line_source = "usuario";
+      dashState.market = key;
+      renderFromState();
+    };
+    inp.addEventListener("click", ev => ev.stopPropagation());
+    inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); apply(); inp.blur(); } });
+    inp.addEventListener("change", apply);
+  });
   dash.querySelectorAll(".prop").forEach(el => el.addEventListener("click", ev => {
-    if (ev.target.closest(".step, .yesno, button")) return;
+    if (ev.target.closest(".step, .yesno, button, input")) return;
     dashState.market = el.dataset.key;
     renderFromState();
   }));
@@ -1502,8 +1587,9 @@ function renderFromState() {
     const key = btn.parentElement.dataset.key;
     const dir = Number(btn.dataset.dir);
     const current = Number((dashState.payload.stats[key] || {}).line);
-    const line = snapHalf(current + dir);
+    const line = snapLine(current + dir);
     dashState.payload.stats[key] = recomputeMarket(dashState.payload.stats[key], line);
+    dashState.payload.stats[key].line_source = "usuario";
     dashState.market = key;
     renderFromState();
   }));
@@ -1521,12 +1607,24 @@ function renderFromState() {
   scheduleInsight();
 }
 
+function chartLabel(v) {
+  // v19: short, never cut mid-word: NBA uses team abbreviations (ATL, MEM)
+  const d = (v.date || "").slice(5, 10);
+  const ab = v.opp_abbr || v.abbr;
+  if (ab) return (v.is_home === false ? "@" : "") + ab + (d ? " " + d.replace("-", "/") : "");
+  const name = String(v.opponent || "").trim();
+  if (!name) return d;
+  if (name.length <= 10) return name;
+  const words = name.split(/\s+/).filter(Boolean);
+  const initials = words.length > 1 ? words.map(w => w[0]).join("").toUpperCase().slice(0, 4) : name.slice(0, 3).toUpperCase();
+  return initials;
+}
 function drawChart(values, line, label, yesNo) {
   const canvas = document.getElementById("main-chart");
   if (!canvas || typeof Chart === "undefined") return;
   if (chartInst) chartInst.destroy();
   const series = [...(values || [])].reverse();
-  const labels = series.map(v => (v.opponent || "").slice(0, 10) || (v.date || "").slice(5, 10));
+  const labels = series.map(v => chartLabel(v));
   chartInst = new Chart(canvas.getContext("2d"), {
     type: "line",
     data: {
@@ -1725,9 +1823,9 @@ function unlockSite() {
 function startApp() {
   if (appStarted) return;
   appStarted = true;
+  currentLeague = DEFAULT_LEAGUE;
   renderChips();
-  setSport("football");
-  loadLeague(DEFAULT_LEAGUE);
+  setSport("football"); // v19: setSport already loads the default league; no second request
 }
 function gateMsg(txt, kind) {
   const m = document.getElementById("gate-msg");
@@ -2188,8 +2286,8 @@ function vipStatusBadge(p) {
   if (r === "ganado") return '<span class="x-pill em">Ganado</span>';
   if (r === "perdido") return '<span class="x-pill red">Perdido</span>';
   if (r === "nulo") return '<span class="x-pill">Nulo</span>';
-  if (p.match_status === "en_juego") return '<span class="x-pill blue">● En juego</span>';
-  if (p.match_status === "finalizado") return '<span class="x-pill">Finalizado</span>';
+  if (p.match_status === "en_juego") return `<span class="x-pill blue">● En juego${p.live_score ? " " + esc(p.live_score) : ""}${p.live_elapsed ? " · " + esc(p.live_elapsed) + "'" : ""}</span>`;
+  if (p.match_status === "finalizado") return `<span class="x-pill">Finalizado${p.live_score ? " " + esc(p.live_score) : ""} · por calificar</span>`;
   return "";
 }
 
