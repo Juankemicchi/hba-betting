@@ -1611,7 +1611,8 @@ function chartLabel(v) {
   // v19: short, never cut mid-word: NBA uses team abbreviations (ATL, MEM)
   const d = (v.date || "").slice(5, 10);
   const ab = v.opp_abbr || v.abbr;
-  if (ab) return (v.is_home === false ? "@" : "") + ab + (d ? " " + d.replace("-", "/") : "");
+  const narrow = window.innerWidth < 600;
+  if (ab) return (v.is_home === false ? "@" : "") + ab + (d && !narrow ? " " + d.replace("-", "/") : "");
   const name = String(v.opponent || "").trim();
   if (!name) return d;
   if (name.length <= 10) return name;
