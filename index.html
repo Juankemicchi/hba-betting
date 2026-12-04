@@ -451,6 +451,27 @@
     .site-footer .legal { margin-top: 6px; }
     .who { font-size: .72rem; color: var(--muted); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .logout-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: .75rem; font-weight: 700; cursor: pointer; }
+    /* ===== v16 payments ===== */
+    .plan-card { position: relative; border: 1px solid rgba(245,185,66,.45); background: linear-gradient(160deg, rgba(245,185,66,.10), rgba(16,21,31,.9) 45%, rgba(25,211,154,.06)); border-radius: 18px; padding: 16px 16px 12px; margin: 6px 0 14px; box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+    .plan-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .plan-name { font-weight: 800; font-size: 1.05rem; color: #ffd27a; letter-spacing: .02em; }
+    .plan-badge { font-size: .64rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #6ff0c6; border: 1px solid rgba(25,211,154,.45); border-radius: 999px; padding: 3px 8px; }
+    .plan-badge.test { color: #ffb4bf; border-color: rgba(255,120,140,.45); }
+    .plan-price { font-size: 1.9rem; font-weight: 900; margin: 8px 0 4px; color: var(--text); }
+    .plan-price small { font-size: .78rem; font-weight: 600; color: var(--muted); }
+    .plan-benefits { list-style: none; margin: 8px 0 4px; padding: 0; }
+    .plan-benefits li { position: relative; padding: 5px 0 5px 26px; font-size: .86rem; color: #d3dcef; line-height: 1.4; }
+    .plan-benefits li::before { content: "✓"; position: absolute; left: 2px; top: 4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-weight: 900; color: #04221a; background: #19d39a; }
+    .vip-gate .plan-card .g-btn { width: 100%; }
+    .plan-fine { font-size: .72rem !important; color: var(--muted); margin: 8px 0 0 !important; line-height: 1.5 !important; }
+    .plan-fine a { color: #ffd27a; }
+    .code-box { margin: 4px 0 12px; font-size: .82rem; color: var(--muted); }
+    .code-box summary { cursor: pointer; color: #b7c3dc; font-weight: 700; margin-bottom: 8px; }
+    .pay-wait { text-align: center; padding: 18px 4px; }
+    .pay-spin { width: 42px; height: 42px; margin: 4px auto 14px; border-radius: 50%; border: 3px solid rgba(245,185,66,.2); border-top-color: #f5b942; animation: paySpin 0.9s linear infinite; }
+    @keyframes paySpin { to { transform: rotate(360deg); } }
+    .vip-until { font-size: .7rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .vip-until.on { color: #ffd27a; }
   </style>
 </head>
 <body class="locked">
@@ -472,7 +493,7 @@
       </nav>
       <a class="support-link" href="mailto:soporte@hbabetting.com">Soporte</a>
       <button type="button" class="vip-btn" id="vip-open" onclick="openVip()"><span class="vip-star">✦</span> VIP AI</button>
-      <span class="who" id="who"></span><button type="button" class="logout-btn" onclick="logoutAll()">Salir</button>
+      <span class="who" id="who"></span><span class="vip-until" id="vip-until"></span><button type="button" class="logout-btn" onclick="logoutAll()">Salir</button>
     </div>
   </header>
 
@@ -1488,6 +1509,8 @@ function unlockSite() {
   const who = document.getElementById("who");
   if (who) who.textContent = Auth.email();
   startApp();
+  handlePayReturn();
+  refreshVipBadge();
 }
 function startApp() {
   if (appStarted) return;
@@ -1669,6 +1692,156 @@ async function bootGate() {
   afterLogin("boot");
 }
 
+/* ===== v16: VIP payments (Wompi CO / Paddle global; provider chosen by the backend) ===== */
+let payCfg = null;
+let payPollTimer = null;
+function payCountry() {
+  try { if ((Intl.DateTimeFormat().resolvedOptions().timeZone || "") === "America/Bogota") return "CO"; } catch (e) {}
+  return /-CO$/i.test(navigator.language || "") ? "CO" : "";
+}
+async function loadPayConfig(force) {
+  if (payCfg && !force) return payCfg;
+  try {
+    const r = await fetch(`${API_BASE}/api/pay/config?country=${payCountry()}`);
+    payCfg = await r.json();
+  } catch (e) { payCfg = null; }
+  return payCfg;
+}
+function fmtPlanPrice(p) {
+  if (!p) return "";
+  return p.currency === "COP"
+    ? `$${Number(p.price).toLocaleString("es-CO")} <small>COP / ${p.interval_days} días</small>`
+    : `US$${Number(p.price).toFixed(2)} <small>USD / mes</small>`;
+}
+function fmtDate(iso) {
+  try { return new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; }
+}
+async function payFetch(path, opts) {
+  const t = await Auth.token();
+  const o = opts || {};
+  const headers = Object.assign({ "X-VIP-Token": t || "" }, o.body ? { "Content-Type": "application/json" } : {});
+  const res = await fetch(`${API_BASE}${path}`, Object.assign({}, o, { headers }));
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  return { res, data };
+}
+const DEFAULT_BENEFITS = ["Tarjeta diaria de picks (Top 3 de Máxima confianza)", "Chat con IA: pregunta por cualquier partido", "Análisis de partidos y de tu apuesta"];
+function planCardHtml(cfg) {
+  const plan = (cfg && cfg.plan) || { name: "VIP mensual", benefits: DEFAULT_BENEFITS };
+  const on = !!(cfg && cfg.enabled);
+  const benefits = (plan.benefits && plan.benefits.length ? plan.benefits : DEFAULT_BENEFITS);
+  const fine = !on ? "" : cfg.provider === "wompi"
+    ? "Pago único con Wompi (PSE, Nequi, tarjeta). Te da 30 días de VIP; no se renueva solo."
+    : "Suscripción mensual con Paddle. Puedes cancelarla cuando quieras; el VIP sigue hasta el final del periodo pagado.";
+  return `
+    <div class="plan-card">
+      <div class="plan-top"><span class="plan-name">${esc(plan.name || "VIP mensual")}</span>${cfg && cfg.sandbox ? '<span class="plan-badge test">Modo prueba</span>' : '<span class="plan-badge">Recomendado</span>'}</div>
+      ${plan.price != null ? `<div class="plan-price">${fmtPlanPrice(plan)}</div>` : ""}
+      <ul class="plan-benefits">${benefits.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+      <button type="button" id="pay-btn" class="g-btn" ${on ? "" : "disabled"} onclick="startCheckout()">${on ? "Activar VIP" : "Pagos disponibles muy pronto"}</button>
+      <div id="pay-msg" class="g-msg"></div>
+      <p class="plan-fine">${fine ? esc(fine) + " " : ""}Al pagar aceptas los <a href="/terminos" onclick="openDoc('terminos',event)">Términos</a> y la <a href="/terminos" onclick="openDoc('terminos',event)">política de reembolsos</a>. +18. HBA es información estadística; nada es seguro.</p>
+    </div>`;
+}
+async function startCheckout() {
+  const btn = document.getElementById("pay-btn");
+  const msg = document.getElementById("pay-msg");
+  btn.disabled = true; btn.textContent = "Abriendo pago…"; msg.className = "g-msg"; msg.textContent = "";
+  try {
+    const { res, data } = await payFetch("/api/pay/checkout", { method: "POST", body: JSON.stringify({ plan: (payCfg && payCfg.plan && payCfg.plan.code) || "vip_monthly", country: payCountry() }) });
+    if (res.ok && data && data.ok && data.checkout_url) {
+      sessionStorage.setItem("hba_pay_ref", data.reference || "");
+      if (data.provider === "paddle" && /[?&]_ptxn=/.test(data.checkout_url) && data.checkout_url.startsWith(location.origin)) {
+        return openPaddleCheckout(data.transaction_id);
+      }
+      location.href = data.checkout_url;
+      return;
+    }
+    if (data && data.available === false) { btn.textContent = "Pagos disponibles muy pronto"; return; }
+    msg.className = "g-msg err"; msg.textContent = (data && (data.message || data.detail)) || "No pudimos iniciar el pago.";
+  } catch (e) {
+    msg.className = "g-msg err"; msg.textContent = "Sin conexión con el servidor. Inténtalo de nuevo.";
+  }
+  btn.disabled = false; btn.textContent = "Activar VIP";
+}
+function loadScript(src) {
+  return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+}
+async function openPaddleCheckout(txn) {
+  const cfg = await loadPayConfig(true);
+  if (!cfg || !cfg.paddle_client_token || !/^txn_[a-z0-9]+$/i.test(txn || "")) return renderVipGate("No pudimos abrir el pago. Inténtalo de nuevo.");
+  try {
+    if (!window.Paddle) await loadScript("https://cdn.paddle.com/paddle/v2/paddle.js");
+    if (cfg.sandbox) window.Paddle.Environment.set("sandbox");
+    window.Paddle.Initialize({
+      token: cfg.paddle_client_token,
+      eventCallback: ev => { if (ev && ev.name === "checkout.completed") setTimeout(() => { try { window.Paddle.Checkout.close(); } catch (e) {} showPayActivating(""); }, 1200); },
+    });
+    window.Paddle.Checkout.open({ transactionId: txn, settings: { displayMode: "overlay", locale: "es", theme: "dark" } });
+  } catch (e) { renderVipGate("No pudimos cargar el pago de Paddle. Revisa tu conexión."); }
+}
+function showPayActivating(wompiId) {
+  document.getElementById("vip-overlay").classList.remove("hidden");
+  document.getElementById("vip-app").classList.add("hidden");
+  const gate = document.getElementById("vip-gate");
+  gate.classList.remove("hidden");
+  gate.innerHTML = `<div class="pay-wait"><div class="pay-spin"></div><h3>Pago recibido, activando tu VIP…</h3>
+    <p id="pay-wait-msg">Esto suele tardar unos segundos. No cierres esta pantalla.</p></div>`;
+  let tries = 0;
+  clearInterval(payPollTimer);
+  const tick = async () => {
+    tries++;
+    try {
+      const q = wompiId ? `?wompi_id=${encodeURIComponent(wompiId)}` : "";
+      const { res, data } = await payFetch(`/api/pay/status${q}`);
+      if (res.ok && data && data.is_vip) {
+        clearInterval(payPollTimer);
+        paintVipBadge(data);
+        vipUnlocked = true; showVipApp();
+        return;
+      }
+      const st = data && data.last_payment && data.last_payment.status;
+      if (st && ["declined", "error", "voided", "mismatch"].includes(st)) {
+        clearInterval(payPollTimer);
+        renderVipGate("El pago no fue aprobado. Puedes intentarlo de nuevo.");
+        return;
+      }
+    } catch (e) {}
+    if (tries >= 40) {
+      clearInterval(payPollTimer);
+      const m = document.getElementById("pay-wait-msg");
+      if (m) m.innerHTML = 'Tu pago se está confirmando con la pasarela. Si en unos minutos no se activa, escríbenos a <a href="mailto:soporte@hbabetting.com">soporte@hbabetting.com</a> con tu correo de registro.';
+    }
+  };
+  tick();
+  payPollTimer = setInterval(tick, 3000);
+}
+function paintVipBadge(st) {
+  const el = document.getElementById("vip-until");
+  if (!el || !st) return;
+  if (st.lifetime) { el.textContent = "VIP de por vida"; el.className = "vip-until on"; }
+  else if (st.is_vip && st.vip_until) { el.textContent = "VIP hasta " + fmtDate(st.vip_until); el.className = "vip-until on"; }
+  else if (st.vip_until) { el.textContent = "VIP vencido " + fmtDate(st.vip_until); el.className = "vip-until"; }
+  else { el.textContent = ""; el.className = "vip-until"; }
+}
+async function refreshVipBadge() {
+  try { const { res, data } = await payFetch("/api/pay/status"); if (res.ok) paintVipBadge(data); } catch (e) {}
+}
+function handlePayReturn() {
+  const q = new URLSearchParams(location.search);
+  const pay = q.get("pay");
+  if (!pay) return false;
+  history.replaceState(null, "", location.pathname);
+  if (pay === "return") { showPayActivating(q.get("id") || ""); return true; }
+  if (pay === "paddle" && q.get("_ptxn")) {
+    document.getElementById("vip-overlay").classList.remove("hidden");
+    renderVipGate("");
+    openPaddleCheckout(q.get("_ptxn"));
+    return true;
+  }
+  return false;
+}
+
 /* ---- VIP panel (session-based; access codes kept for existing users) ---- */
 function vipCode() { return sessionStorage.getItem(VIP_CODE_KEY) || ""; }
 async function vipFetch(path, opts) {
@@ -1705,14 +1878,19 @@ function renderVipGate(msg) {
   document.getElementById("vip-app").classList.add("hidden");
   const gate = document.getElementById("vip-gate");
   gate.classList.remove("hidden");
-  gate.innerHTML = `
-    <h3>Acceso VIP</h3>
-    <p>Hola <b>${esc(Auth.email())}</b>. El VIP incluye la tarjeta completa del día, el Top 3 de Máxima confianza y el Chat con análisis de partidos y de tu apuesta.</p>
+  const paint = cfg => {
+    gate.innerHTML = `
+    <h3>Hazte VIP</h3>
+    <p>Hola <b>${esc(Auth.email())}</b>. Activa el VIP para ver la tarjeta completa del día y usar el Chat con IA.</p>
     ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
-    <p class="vip-soon">La suscripción VIP estará disponible muy pronto. Si ya tienes un código de acceso, úsalo aquí:</p>
-    <input id="vip-code" placeholder="Pega tu código" autocomplete="off">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" onclick="vipUnlockCode()">Entrar con código</button>
-    <button type="button" class="chip" onclick="logoutAll()">Cerrar sesión</button></div>`;
+    ${planCardHtml(cfg)}
+    <details class="code-box"><summary>¿Tienes un código de acceso?</summary>
+      <input id="vip-code" placeholder="Pega tu código" autocomplete="off">
+      <button type="button" class="btn" onclick="vipUnlockCode()">Entrar con código</button></details>
+    <button type="button" class="chip" onclick="logoutAll()">Cerrar sesión</button>`;
+  };
+  paint(payCfg);
+  loadPayConfig().then(cfg => { if (!vipUnlocked && !gate.classList.contains("hidden") && !gate.querySelector(".pay-wait")) paint(cfg); });
 }
 async function vipUnlockCode() {
   const code = ((document.getElementById("vip-code") || {}).value || "").trim();
