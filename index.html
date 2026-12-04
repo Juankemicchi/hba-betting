@@ -535,7 +535,7 @@
 
   <footer class="site-footer">
     <p>¿Necesitas ayuda? Escríbenos a <a href="mailto:soporte@hbabetting.com">soporte@hbabetting.com</a>.</p>
-    <p class="legal"><a href="/terminos" onclick="openDoc('terminos',event)">Términos y Condiciones</a> · <a href="/privacidad" onclick="openDoc('privacidad',event)">Política de Privacidad</a></p>
+    <p class="legal"><a href="/terminos" onclick="openDoc('terminos',event)">Términos y Condiciones</a> · <a href="/privacidad" onclick="openDoc('privacidad',event)">Política de Privacidad</a> · <a href="/precios" onclick="openDoc('precios',event)">Precios</a> · <a href="/reembolsos" onclick="openDoc('reembolsos',event)">Reembolsos</a></p>
   </footer>
 
 <script>
@@ -1362,7 +1362,7 @@ function drawChart(values, line, label, yesNo) {
 
 
 /* ===== v15: mandatory login gate, terms acceptance, VIP access (own GoTrue client, no CDN) ===== */
-const TERMS_VERSION = "1.0";
+const TERMS_VERSION = "1.1";
 const TERMS_DATE = "3 dic 2026";
 const AUTH_KEY = "hba_auth_session_v1";
 const VIP_CODE_KEY = "hba_vip_code";
@@ -1527,7 +1527,7 @@ function gateMsg(txt, kind) {
 }
 const GATE_FOOT = `
   <div class="g-foot">
-    <a href="/terminos" onclick="openDoc('terminos',event)">Términos y Condiciones</a> · <a href="/privacidad" onclick="openDoc('privacidad',event)">Política de Privacidad</a><br>
+    <a href="/terminos" onclick="openDoc('terminos',event)">Términos y Condiciones</a> · <a href="/privacidad" onclick="openDoc('privacidad',event)">Política de Privacidad</a> · <a href="/precios" onclick="openDoc('precios',event)">Precios</a> · <a href="/reembolsos" onclick="openDoc('reembolsos',event)">Reembolsos</a><br>
     ¿Ayuda? <a href="mailto:soporte@hbabetting.com">soporte@hbabetting.com</a><br>
     <b>+18. Apuesta bajo tu propia responsabilidad.</b> HBA es solo información y estadísticas; nada es seguro.
   </div>`;
@@ -1708,10 +1708,11 @@ async function loadPayConfig(force) {
   return payCfg;
 }
 function fmtPlanPrice(p) {
-  if (!p) return "";
-  return p.currency === "COP"
-    ? `$${Number(p.price).toLocaleString("es-CO")} <small>COP / ${p.interval_days} días</small>`
-    : `US$${Number(p.price).toFixed(2)} <small>USD / mes</small>`;
+  if (!p) return "9,99 <small>USD / mes</small>";
+  if (p.currency === "COP")
+    return `$${Number(p.price).toLocaleString("es-CO")} <small>COP / ${p.interval_days} días</small>`;
+  const n = Number(p.price_usd != null ? p.price_usd : p.price).toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${n} <small>USD / mes</small>`;
 }
 function fmtDate(iso) {
   try { return new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; }
@@ -1736,11 +1737,11 @@ function planCardHtml(cfg) {
   return `
     <div class="plan-card">
       <div class="plan-top"><span class="plan-name">${esc(plan.name || "VIP mensual")}</span>${cfg && cfg.sandbox ? '<span class="plan-badge test">Modo prueba</span>' : '<span class="plan-badge">Recomendado</span>'}</div>
-      ${plan.price != null ? `<div class="plan-price">${fmtPlanPrice(plan)}</div>` : ""}
+      <div class="plan-price">${fmtPlanPrice(plan)}</div>
       <ul class="plan-benefits">${benefits.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
       <button type="button" id="pay-btn" class="g-btn" ${on ? "" : "disabled"} onclick="startCheckout()">${on ? "Activar VIP" : "Pagos disponibles muy pronto"}</button>
       <div id="pay-msg" class="g-msg"></div>
-      <p class="plan-fine">${fine ? esc(fine) + " " : ""}Al pagar aceptas los <a href="/terminos" onclick="openDoc('terminos',event)">Términos</a> y la <a href="/terminos" onclick="openDoc('terminos',event)">política de reembolsos</a>. +18. HBA es información estadística; nada es seguro.</p>
+      <p class="plan-fine">${fine ? esc(fine) + " " : ""}Al pagar aceptas los <a href="/terminos" onclick="openDoc('terminos',event)">Términos</a> y la <a href="/reembolsos" onclick="openDoc('reembolsos',event)">política de reembolsos</a>. Ver <a href="/precios" onclick="openDoc('precios',event)">precios</a>. +18. HBA es información estadística; nada es seguro.</p>
     </div>`;
 }
 async function startCheckout() {
