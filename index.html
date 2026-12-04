@@ -411,9 +411,51 @@
     .sl-row:first-of-type { border-top: 0; }
     @media (max-width: 900px) { .vip-panel.x { width: 100%; border-left: 0; } }
     @media (max-width: 380px) { .x-kv { grid-template-columns: repeat(2, 1fr); } .ai-starters { grid-template-columns: 1fr; } }
+      /* ===== v15 gate ===== */
+    body.locked > header, body.locked > main, body.locked > footer, body.locked > #vip-overlay { display: none !important; }
+    #gate { position: fixed; inset: 0; z-index: 200; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(900px 420px at 85% -10%, rgba(245,185,66,.14), transparent 60%), radial-gradient(700px 400px at -10% 110%, rgba(25,211,154,.10), transparent 60%), #070a12; padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom)); }
+    .g-wrap { max-width: 420px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 28px 0; }
+    .g-brand { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 18px; }
+    .g-mark { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-weight: 900; font-size: 1.3rem; color: #1a1305; background: linear-gradient(135deg, #ffd27a, #f5b942 55%, #c98d22); box-shadow: 0 10px 28px rgba(245,185,66,.3); }
+    .g-brand b { display: block; font-size: 1.25rem; letter-spacing: .14em; } .g-brand span { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    .g-card { background: #10151f; border: 1px solid #222b3b; border-radius: 22px; padding: 20px 18px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.45); animation: xUp .35s ease-out both; }
+    .g-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #0a0e17; border: 1px solid #222b3b; border-radius: 14px; margin-bottom: 16px; }
+    .g-tab { border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: .85rem; padding: 9px; border-radius: 10px; cursor: pointer; }
+    .g-tab.active { color: #1a1305; background: linear-gradient(135deg, #ffd27a, #f5b942); }
+    .g-card h2 { font-size: 1.3rem; margin-bottom: 4px; }
+    .g-sub { color: var(--muted); font-size: .84rem; line-height: 1.5; margin-bottom: 14px; }
+    .g-card label { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .06em; color: #b7c3dc; margin: 10px 0 5px; text-transform: uppercase; }
+    .g-card input[type=email], .g-card input[type=password], .g-card input[type=text] { width: 100%; background: #0a0e17; border: 1px solid #263046; color: var(--text); border-radius: 12px; padding: 13px 14px; font-size: 16px; outline: none; color-scheme: dark; }
+    .g-card input:focus { border-color: rgba(245,185,66,.7); box-shadow: 0 0 0 3px rgba(245,185,66,.12); }
+    .g-pw { position: relative; } .g-pw input { padding-right: 70px !important; }
+    .g-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #ffd27a; font-weight: 700; font-size: .75rem; cursor: pointer; padding: 8px; }
+    .g-card label.g-check { display: flex; gap: 10px; align-items: flex-start; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: .8rem; line-height: 1.45; color: #cdd7ea; margin: 14px 0 4px; cursor: pointer; }
+    .g-check input { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; accent-color: #f5b942; }
+    .g-check a, .g-foot a, .g-link { color: #ffd27a; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .g-link { background: none; border: 0; cursor: pointer; font-size: .78rem; padding: 4px 0; }
+    .g-links { margin-top: 8px; }
+    .g-btn { width: 100%; margin-top: 12px; border: 0; border-radius: 14px; padding: 14px; font-weight: 800; font-size: 1rem; cursor: pointer; color: #1a1305; background: linear-gradient(135deg, #ffd27a, #f5b942 60%, #d9a032); box-shadow: 0 10px 24px rgba(245,185,66,.22); transition: opacity .2s, transform .1s; }
+    .g-btn:active { transform: scale(.985); } .g-btn:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
+    .g-msg { min-height: 18px; font-size: .8rem; line-height: 1.45; margin-top: 8px; color: var(--muted); }
+    .g-msg.err { color: #ff8a98; } .g-msg .ok, .g-msg.ok { color: #6ff0c6; }
+    .g-foot { margin-top: 16px; text-align: center; font-size: .72rem; line-height: 1.7; color: var(--muted); }
+    #doc-modal { position: fixed; inset: 0; z-index: 300; background: rgba(3,6,12,.85); display: flex; align-items: flex-end; justify-content: center; }
+    .doc-sheet { width: min(760px, 100%); max-height: 92vh; max-height: 92dvh; background: #0b0f18; border: 1px solid #222b3b; border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+    .doc-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #222b3b; font-weight: 800; }
+    .doc-bar button { background: #10151f; border: 1px solid #222b3b; color: var(--text); border-radius: 10px; padding: 7px 14px; font-weight: 700; cursor: pointer; }
+    #doc-body { overflow-y: auto; padding: 8px 18px 28px; -webkit-overflow-scrolling: touch; }
+    #doc-body h1 { font-size: 1.35rem; margin: 10px 0 2px; } #doc-body .ver { display: inline-block; font-size: .72rem; color: var(--gold); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+    #doc-body h2 { font-size: 1rem; margin: 22px 0 6px; color: #ffd27a; } #doc-body p, #doc-body li { font-size: .88rem; line-height: 1.6; color: #d3dcef; } #doc-body ul { padding-left: 20px; margin: 6px 0; }
+    #doc-body a { color: #ffd27a; } #doc-body .box { border: 1px solid rgba(245,185,66,.4); background: rgba(245,185,66,.07); border-radius: 14px; padding: 10px 12px; margin: 12px 0; }
+    #doc-body .todo { border: 1px dashed #f5b942; border-radius: 10px; padding: 8px 12px; color: #ffd27a; background: rgba(245,185,66,.06); margin: 8px 0; }
+    .site-footer .legal { margin-top: 6px; }
+    .who { font-size: .72rem; color: var(--muted); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .logout-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: .75rem; font-weight: 700; cursor: pointer; }
   </style>
 </head>
-<body>
+<body class="locked">
+  <div id="gate" role="main" aria-label="Acceso a HBA"></div>
+  <div id="doc-modal" class="hidden" role="dialog" aria-modal="true"><div class="doc-sheet"><div class="doc-bar"><span>Documento legal</span><button type="button" onclick="closeDoc()">Cerrar</button></div><div id="doc-body"></div></div></div>
   <header class="topbar">
     <div class="brand">
       <div class="mark">H</div>
@@ -430,6 +472,7 @@
       </nav>
       <a class="support-link" href="mailto:soporte@hbabetting.com">Soporte</a>
       <button type="button" class="vip-btn" id="vip-open" onclick="openVip()"><span class="vip-star">✦</span> VIP AI</button>
+      <span class="who" id="who"></span><button type="button" class="logout-btn" onclick="logoutAll()">Salir</button>
     </div>
   </header>
 
@@ -471,6 +514,7 @@
 
   <footer class="site-footer">
     <p>¿Necesitas ayuda? Escríbenos a <a href="mailto:soporte@hbabetting.com">soporte@hbabetting.com</a>.</p>
+    <p class="legal"><a href="/terminos" onclick="openDoc('terminos',event)">Términos y Condiciones</a> · <a href="/privacidad" onclick="openDoc('privacidad',event)">Política de Privacidad</a></p>
   </footer>
 
 <script>
@@ -1296,26 +1340,343 @@ function drawChart(values, line, label, yesNo) {
 }
 
 
-const VIP_TOKEN_KEY = "hba_vip_token";
-let vipConfig = { supabase: false, access_codes_enabled: false };
+/* ===== v15: mandatory login gate, terms acceptance, VIP access (own GoTrue client, no CDN) ===== */
+const TERMS_VERSION = "1.0";
+const TERMS_DATE = "3 dic 2026";
+const AUTH_KEY = "hba_auth_session_v1";
+const VIP_CODE_KEY = "hba_vip_code";
+const VIP_TOKEN_KEY = "hba_vip_token"; // legacy key, cleared on boot
+let vipConfig = { supabase: true, access_codes_enabled: false };
 let vipUnlocked = false;
 let vipChatHistory = [];
 let vipSlipImage = null;
-let supabaseClient = null;
+let appStarted = false;
 
-function vipToken() {
-  return sessionStorage.getItem(VIP_TOKEN_KEY) || "";
+const Auth = {
+  session: null,
+  load() { try { this.session = JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch (e) { this.session = null; } },
+  save(s) {
+    if (s && s.access_token) {
+      s.expires_at = s.expires_at || (Math.floor(Date.now() / 1000) + (s.expires_in || 3600));
+      this.session = { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at, user: s.user || (this.session && this.session.user) || null };
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(this.session)); } catch (e) {}
+    }
+  },
+  clear() { this.session = null; try { localStorage.removeItem(AUTH_KEY); } catch (e) {} sessionStorage.removeItem(VIP_CODE_KEY); },
+  async call(path, method, body, bearer) {
+    const headers = { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+    headers.Authorization = "Bearer " + (bearer || SUPABASE_ANON_KEY);
+    const res = await fetch(SUPABASE_URL + path, { method: method || "GET", headers, body: body ? JSON.stringify(body) : undefined });
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    return { res, data };
+  },
+  async signIn(email, password) {
+    const { res, data } = await this.call("/auth/v1/token?grant_type=password", "POST", { email, password });
+    if (!res.ok) throw authError(res, data);
+    this.save(data);
+    return data;
+  },
+  async signUp(email, password) {
+    const redirect = encodeURIComponent(location.origin + "/");
+    const { res, data } = await this.call("/auth/v1/signup?redirect_to=" + redirect, "POST",
+      { email, password, data: { terms_accepted: "true", terms_version: TERMS_VERSION, age_confirmed: "true" } });
+    if (!res.ok) throw authError(res, data);
+    if (data && data.access_token) this.save(data);
+    return data;
+  },
+  async resend(email) {
+    const redirect = encodeURIComponent(location.origin + "/");
+    const { res, data } = await this.call("/auth/v1/resend?redirect_to=" + redirect, "POST", { type: "signup", email });
+    if (!res.ok) throw authError(res, data);
+  },
+  async recover(email) {
+    const redirect = encodeURIComponent(location.origin + "/");
+    const { res, data } = await this.call("/auth/v1/recover?redirect_to=" + redirect, "POST", { email });
+    if (!res.ok) throw authError(res, data);
+  },
+  async setPassword(password) {
+    const t = await this.token();
+    const { res, data } = await this.call("/auth/v1/user", "PUT", { password }, t);
+    if (!res.ok) throw authError(res, data);
+  },
+  async refresh() {
+    if (!this.session || !this.session.refresh_token) return null;
+    const { res, data } = await this.call("/auth/v1/token?grant_type=refresh_token", "POST", { refresh_token: this.session.refresh_token });
+    if (!res.ok) { if (res.status === 400 || res.status === 401 || res.status === 403) this.clear(); return null; }
+    this.save(data);
+    return this.session;
+  },
+  /** Valid access token (refreshes when close to expiry). null = signed out. */
+  async token() {
+    if (!this.session) return null;
+    if (this.session.expires_at - 60 > Math.floor(Date.now() / 1000)) return this.session.access_token;
+    const s = await this.refresh();
+    return s ? s.access_token : null;
+  },
+  async signOut() {
+    const t = this.session && this.session.access_token;
+    this.clear();
+    if (t) { try { await this.call("/auth/v1/logout", "POST", null, t); } catch (e) {} }
+  },
+  uid() { return this.session && this.session.user && this.session.user.id; },
+  email() { return (this.session && this.session.user && this.session.user.email) || ""; },
+};
+function authError(res, data) {
+  const code = (data && (data.error_code || data.code)) || "";
+  const msg = (data && (data.msg || data.message || data.error_description || data.error)) || "";
+  const low = String(msg).toLowerCase();
+  const err = new Error("No se pudo completar la solicitud. Inténtalo de nuevo.");
+  err.code = code;
+  if (code === "invalid_credentials" || low.includes("invalid login")) err.message = "Correo o contraseña incorrectos.";
+  else if (code === "email_not_confirmed" || low.includes("not confirmed")) { err.message = "Debes confirmar tu correo antes de entrar. Revisa tu bandeja (y spam)."; err.unconfirmed = true; }
+  else if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || res.status === 429 || low.includes("rate limit")) err.message = "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.";
+  else if (code === "weak_password" || low.includes("password")) err.message = "La contraseña es muy débil. Usa al menos 8 caracteres.";
+  else if (code === "user_already_exists" || low.includes("already")) err.message = "Ese correo ya está registrado. Inicia sesión.";
+  else if (code === "validation_failed" || low.includes("email")) err.message = "Revisa que el correo sea válido.";
+  else if (code === "signup_disabled") err.message = "El registro está deshabilitado por ahora.";
+  return err;
 }
-function vipHeaders(json) {
-  const h = {};
-  if (json) h["Content-Type"] = "application/json";
-  const tok = vipToken();
-  if (tok) h["X-VIP-Token"] = tok;
-  return h;
+
+/* ---- terms acceptance (stored in Supabase with timestamp + version) ---- */
+async function termsAccepted() {
+  const t = await Auth.token();
+  if (!t) return null;
+  const uid = Auth.uid();
+  const { res, data } = await Auth.call(`/rest/v1/terms_acceptances?select=terms_version&terms_version=eq.${encodeURIComponent(TERMS_VERSION)}&user_id=eq.${encodeURIComponent(uid)}&limit=1`, "GET", null, t);
+  if (res.status === 401) return null;
+  if (!res.ok) throw new Error("terms-check");
+  return Array.isArray(data) && data.length > 0;
 }
+async function saveTermsAcceptance(source) {
+  const t = await Auth.token();
+  const headers = { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" };
+  const res = await fetch(SUPABASE_URL + "/rest/v1/terms_acceptances?on_conflict=user_id,terms_version", {
+    method: "POST", headers, body: JSON.stringify({ user_id: Auth.uid(), terms_version: TERMS_VERSION, age_confirmed: true, source: source || "login" }),
+  });
+  if (!res.ok) throw new Error("terms-save");
+}
+
+/* ---- documents modal (Android-WebView friendly: no new windows) ---- */
+async function openDoc(name, ev) {
+  if (ev) ev.preventDefault();
+  const modal = document.getElementById("doc-modal");
+  const box = document.getElementById("doc-body");
+  modal.classList.remove("hidden");
+  box.innerHTML = '<p class="hint">Cargando…</p>';
+  let html = null;
+  for (const u of ["/" + name, "/" + name + ".html"]) {
+    try { const r = await fetch(u); if (r.ok) { html = await r.text(); break; } } catch (e) {}
+  }
+  if (!html) { box.innerHTML = `<p class="err">No se pudo cargar el documento. <a href="/${name}" target="_self">Abrir en página</a></p>`; return; }
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const main = doc.querySelector("main.doc");
+  box.innerHTML = main ? main.innerHTML : "";
+  box.querySelectorAll("a[data-doc]").forEach(a => a.addEventListener("click", e => openDoc(a.dataset.doc, e)));
+  box.scrollTop = 0;
+}
+function closeDoc() { document.getElementById("doc-modal").classList.add("hidden"); }
+
+/* ---- the gate ---- */
+let gateMode = "login";
+let gateFails = 0, gateLockUntil = 0;
+function gateEl() { return document.getElementById("gate"); }
+function lockSite() { document.body.classList.add("locked"); gateEl().classList.remove("hidden"); }
+function unlockSite() {
+  document.body.classList.remove("locked");
+  gateEl().classList.add("hidden");
+  const who = document.getElementById("who");
+  if (who) who.textContent = Auth.email();
+  startApp();
+}
+function startApp() {
+  if (appStarted) return;
+  appStarted = true;
+  renderChips();
+  setSport("football");
+  loadLeague(DEFAULT_LEAGUE);
+}
+function gateMsg(txt, kind) {
+  const m = document.getElementById("gate-msg");
+  if (!m) return;
+  m.className = "g-msg" + (kind ? " " + kind : "");
+  m.innerHTML = txt || "";
+}
+const GATE_FOOT = `
+  <div class="g-foot">
+    <a href="/terminos" onclick="openDoc('terminos',event)">Términos y Condiciones</a> · <a href="/privacidad" onclick="openDoc('privacidad',event)">Política de Privacidad</a><br>
+    ¿Ayuda? <a href="mailto:soporte@hbabetting.com">soporte@hbabetting.com</a><br>
+    <b>+18. Apuesta bajo tu propia responsabilidad.</b> HBA es solo información y estadísticas; nada es seguro.
+  </div>`;
+function gateShell(inner) {
+  gateEl().innerHTML = `
+    <div class="g-wrap">
+      <div class="g-brand"><div class="g-mark">H</div><div><b>HBA</b><span>Sports Intelligence</span></div></div>
+      <div class="g-card">${inner}</div>
+      ${GATE_FOOT}
+    </div>`;
+}
+function renderGateForm(mode, note) {
+  gateMode = mode || gateMode;
+  const signup = gateMode === "signup";
+  gateShell(`
+    <div class="g-tabs" role="tablist">
+      <button type="button" class="g-tab${signup ? "" : " active"}" onclick="renderGateForm('login')">Iniciar sesión</button>
+      <button type="button" class="g-tab${signup ? " active" : ""}" onclick="renderGateForm('signup')">Crear cuenta</button>
+    </div>
+    <h2>${signup ? "Crea tu cuenta" : "Bienvenido de vuelta"}</h2>
+    <p class="g-sub">${signup ? "Acceso a estadísticas y análisis deportivos con datos reales." : "Entra para ver las estadísticas, la tarjeta del día y el chat."}</p>
+    <form id="gate-form" onsubmit="submitGate(event)" novalidate>
+      <label for="g-email">Correo</label>
+      <input id="g-email" type="email" inputmode="email" autocomplete="username" placeholder="tu@correo.com" required>
+      <label for="g-pass">Contraseña</label>
+      <div class="g-pw"><input id="g-pass" type="password" autocomplete="${signup ? "new-password" : "current-password"}" placeholder="${signup ? "Mínimo 8 caracteres" : "Tu contraseña"}" required minlength="8">
+        <button type="button" class="g-eye" onclick="const i=document.getElementById('g-pass');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Ver':'Ocultar'">Ver</button></div>
+      ${signup ? `
+      <label class="g-check"><input id="g-terms" type="checkbox" onchange="updateGateBtn()">
+        <span>He leído y acepto los <a href="/terminos" onclick="openDoc('terminos',event)">Términos y Condiciones</a> y la <a href="/privacidad" onclick="openDoc('privacidad',event)">Política de Privacidad</a>, y confirmo que soy mayor de 18 años.</span></label>` : `
+      <div class="g-links"><button type="button" class="g-link" onclick="gateRecover()">¿Olvidaste tu contraseña?</button></div>`}
+      <div id="gate-msg" class="g-msg">${note || ""}</div>
+      <button id="gate-btn" class="g-btn" type="submit" ${signup ? "disabled" : ""}>${signup ? "Crear cuenta" : "Entrar"}</button>
+    </form>`);
+  document.getElementById("g-email").addEventListener("input", updateGateBtn);
+  document.getElementById("g-pass").addEventListener("input", updateGateBtn);
+  updateGateBtn();
+}
+function updateGateBtn() {
+  const btn = document.getElementById("gate-btn");
+  if (!btn) return;
+  const email = (document.getElementById("g-email") || {}).value || "";
+  const pass = (document.getElementById("g-pass") || {}).value || "";
+  const terms = document.getElementById("g-terms");
+  const ok = email.trim() && pass.length >= (gateMode === "signup" ? 8 : 1) && (gateMode !== "signup" || (terms && terms.checked));
+  btn.disabled = !ok;
+}
+async function submitGate(ev) {
+  ev.preventDefault();
+  const btn = document.getElementById("gate-btn");
+  const email = document.getElementById("g-email").value.trim().toLowerCase();
+  const pass = document.getElementById("g-pass").value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return gateMsg("Revisa que el correo sea válido.", "err");
+  if (gateMode === "signup") {
+    if (!document.getElementById("g-terms").checked) return gateMsg("Debes aceptar los términos para crear la cuenta.", "err");
+    if (pass.length < 8) return gateMsg("La contraseña debe tener al menos 8 caracteres.", "err");
+  }
+  if (Date.now() < gateLockUntil) return gateMsg("Demasiados intentos fallidos. Espera unos segundos.", "err");
+  btn.disabled = true; btn.textContent = "Un momento…"; gateMsg("");
+  try {
+    if (gateMode === "signup") {
+      const data = await Auth.signUp(email, pass);
+      if (data && data.access_token) return afterLogin("signup");
+      renderGateForm("login", `<span class="ok">Te enviamos un correo para confirmar tu cuenta. Ábrelo (revisa también spam), confirma y luego inicia sesión aquí.</span>`);
+      document.getElementById("g-email").value = email; updateGateBtn();
+      return;
+    }
+    await Auth.signIn(email, pass);
+    gateFails = 0;
+    return afterLogin("login");
+  } catch (e) {
+    if (gateMode === "login") { gateFails++; if (gateFails >= 5) { gateLockUntil = Date.now() + 30000; gateFails = 0; } }
+    const extra = e.unconfirmed ? ` <button type="button" class="g-link" onclick="gateResend()">Reenviar correo</button>` : "";
+    gateMsg(esc(e.message) + extra, "err");
+    btn.textContent = gateMode === "signup" ? "Crear cuenta" : "Entrar";
+    updateGateBtn();
+  }
+}
+async function gateResend() {
+  const email = (document.getElementById("g-email") || {}).value.trim().toLowerCase();
+  if (!email) return gateMsg("Escribe tu correo.", "err");
+  try { await Auth.resend(email); gateMsg("Listo: te reenviamos el correo de confirmación.", "ok"); } catch (e) { gateMsg(esc(e.message), "err"); }
+}
+async function gateRecover() {
+  const email = (document.getElementById("g-email") || {}).value.trim().toLowerCase();
+  if (!email) return gateMsg("Escribe tu correo arriba y vuelve a tocar “¿Olvidaste tu contraseña?”.", "err");
+  try { await Auth.recover(email); gateMsg("Si ese correo existe, te enviamos un enlace para crear una nueva contraseña.", "ok"); } catch (e) { gateMsg(esc(e.message), "err"); }
+}
+function renderGateReset() {
+  gateShell(`
+    <h2>Nueva contraseña</h2><p class="g-sub">Escribe tu nueva contraseña (mínimo 8 caracteres).</p>
+    <form onsubmit="submitReset(event)" novalidate>
+      <label for="g-pass">Contraseña nueva</label>
+      <input id="g-pass" type="password" autocomplete="new-password" minlength="8" required>
+      <div id="gate-msg" class="g-msg"></div>
+      <button id="gate-btn" class="g-btn" type="submit">Guardar y entrar</button>
+    </form>`);
+}
+async function submitReset(ev) {
+  ev.preventDefault();
+  const p = document.getElementById("g-pass").value;
+  if (p.length < 8) return gateMsg("Mínimo 8 caracteres.", "err");
+  try { await Auth.setPassword(p); await afterLogin("login"); } catch (e) { gateMsg(esc(e.message), "err"); }
+}
+function renderGateTerms(err) {
+  gateShell(`
+    <h2>Antes de continuar</h2>
+    <p class="g-sub">Para usar HBA debes aceptar los términos vigentes (<b>versión ${TERMS_VERSION} · ${TERMS_DATE}</b>). Sesión: <b>${esc(Auth.email())}</b></p>
+    <label class="g-check"><input id="g-terms" type="checkbox" onchange="document.getElementById('gate-btn').disabled=!this.checked">
+      <span>He leído y acepto los <a href="/terminos" onclick="openDoc('terminos',event)">Términos y Condiciones</a> y la <a href="/privacidad" onclick="openDoc('privacidad',event)">Política de Privacidad</a>, y confirmo que soy mayor de 18 años.</span></label>
+    <div id="gate-msg" class="g-msg${err ? " err" : ""}">${err ? esc(err) : ""}</div>
+    <button id="gate-btn" class="g-btn" type="button" disabled onclick="acceptTermsNow()">Aceptar y continuar</button>
+    <div class="g-links" style="text-align:center;margin-top:10px"><button type="button" class="g-link" onclick="logoutAll()">Cerrar sesión</button></div>`);
+}
+async function acceptTermsNow() {
+  const btn = document.getElementById("gate-btn");
+  btn.disabled = true;
+  try { await saveTermsAcceptance("login"); unlockSite(); } catch (e) { renderGateTerms("No se pudo guardar tu aceptación. Revisa tu conexión e inténtalo de nuevo."); }
+}
+function renderGateError() {
+  gateShell(`<h2>Sin conexión</h2><p class="g-sub">No pudimos verificar tu sesión. Revisa tu internet e inténtalo de nuevo.</p>
+    <button class="g-btn" type="button" onclick="bootGate()">Reintentar</button>
+    <div class="g-links" style="text-align:center;margin-top:10px"><button type="button" class="g-link" onclick="logoutAll()">Cerrar sesión</button></div>`);
+}
+async function afterLogin(source) {
+  try {
+    const ok = await termsAccepted();
+    if (ok === null) { Auth.clear(); return renderGateForm("login", "Tu sesión expiró. Inicia sesión de nuevo."); }
+    if (ok) return unlockSite();
+    if (source === "signup") { try { await saveTermsAcceptance("signup"); return unlockSite(); } catch (e) {} }
+    renderGateTerms();
+  } catch (e) { renderGateError(); }
+}
+async function logoutAll() {
+  await Auth.signOut();
+  vipUnlocked = false;
+  closeVip();
+  location.reload();
+}
+async function bootGate() {
+  sessionStorage.removeItem(VIP_TOKEN_KEY);
+  lockSite();
+  // Links from the confirmation / recovery emails carry the session in the URL hash.
+  const h = new URLSearchParams(location.hash.replace(/^#/, ""));
+  if (h.get("access_token")) {
+    const type = h.get("type");
+    Auth.save({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_in: Number(h.get("expires_in")) || 3600 });
+    try {
+      const { res, data } = await Auth.call("/auth/v1/user", "GET", null, h.get("access_token"));
+      if (res.ok) Auth.session.user = data, Auth.save(Auth.session);
+    } catch (e) {}
+    history.replaceState(null, "", location.pathname);
+    if (type === "recovery") return renderGateReset();
+  }
+  Auth.load();
+  if (!Auth.session) return renderGateForm("login");
+  const t = await Auth.token().catch(() => null);
+  if (!t) return renderGateForm("login");
+  if (!Auth.session.user) {
+    try { const { res, data } = await Auth.call("/auth/v1/user", "GET", null, t); if (res.ok) { Auth.session.user = data; Auth.save(Auth.session); } } catch (e) {}
+  }
+  afterLogin("boot");
+}
+
+/* ---- VIP panel (session-based; access codes kept for existing users) ---- */
+function vipCode() { return sessionStorage.getItem(VIP_CODE_KEY) || ""; }
 async function vipFetch(path, opts) {
   const options = opts || {};
-  const headers = Object.assign({}, vipHeaders(Boolean(options.body)), options.headers || {});
+  const headers = Object.assign({}, options.body ? { "Content-Type": "application/json" } : {}, options.headers || {});
+  const code = vipCode();
+  const tok = code || await Auth.token();
+  if (tok) headers["X-VIP-Token"] = tok;
   const res = await fetch(`${API_BASE}${path}`, Object.assign({}, options, { headers }));
   let data = null;
   try { data = await res.json(); } catch (e) { data = null; }
@@ -1328,137 +1689,39 @@ function openVip() {
 function closeVip() {
   document.getElementById("vip-overlay").classList.add("hidden");
 }
-document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeVip(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") { closeVip(); closeDoc(); } });
 
-function applyVipAuthConfig(data) {
-  vipConfig = Object.assign({}, data || vipConfig || {});
-  if (!vipConfig.supabase_url || !vipConfig.supabase_anon_key) {
-    vipConfig.supabase_url = SUPABASE_URL;
-    vipConfig.supabase_anon_key = SUPABASE_ANON_KEY;
-  }
-  if (vipConfig.supabase_url && vipConfig.supabase_anon_key) {
-    vipConfig.supabase = true;
-  }
-}
 async function bootVip() {
-  try {
-    const { data } = await vipFetch("/api/vip/config");
-    applyVipAuthConfig(data);
-  } catch (e) {
-    applyVipAuthConfig(null);
-  }
-  if (vipToken()) {
-    const { res, data } = await vipFetch("/api/vip/me");
-    if (res.ok && data && data.ok) {
-      vipUnlocked = true;
-      showVipApp();
-      return;
-    }
-    if (res.status === 403) {
-      vipUnlocked = false;
-      renderVipGate("Tu cuenta aún no tiene acceso VIP.");
-      return;
-    }
-    sessionStorage.removeItem(VIP_TOKEN_KEY);
-  }
-  try {
-    const sb = await ensureSupabase();
-    if (sb) {
-      const { data } = await sb.auth.getSession();
-      if (data && data.session) {
-        await vipAfterSupabaseSession(data.session);
-        return;
-      }
-    }
-  } catch (e) {}
+  let res = null, data = null;
+  try { ({ res, data } = await vipFetch("/api/vip/me")); } catch (e) {}
+  if (res && res.ok && data && data.ok) { vipUnlocked = true; showVipApp(); return; }
   vipUnlocked = false;
-  renderVipGate();
+  if (res && res.status === 429) return renderVipGate((data && data.detail) || "Demasiados intentos. Espera unos minutos.");
+  if (res && res.status === 403) return renderVipGate("Tu cuenta aún no tiene acceso VIP.");
+  if (!res) return renderVipGate("No pudimos conectar con el servidor. Si estaba dormido, inténtalo de nuevo en unos segundos.");
+  renderVipGate(vipCode() ? "Código inválido." : "");
 }
-
 function renderVipGate(msg) {
   document.getElementById("vip-app").classList.add("hidden");
   const gate = document.getElementById("vip-gate");
   gate.classList.remove("hidden");
-  const supabaseBlock = vipConfig.supabase ? `
-      <input id="vip-email" type="email" placeholder="Correo" autocomplete="username">
-      <input id="vip-pass" type="password" placeholder="Contraseña" autocomplete="current-password">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <button type="button" class="btn" onclick="vipEmailLogin()">Iniciar sesión</button>
-        <button type="button" class="chip" onclick="vipEmailSignup()">Crear cuenta</button>
-      </div>
-    ` : `<p class="vip-soon">Inicio de sesión con correo y contraseña: se activará cuando la cuenta de Supabase esté conectada.</p>`;
   gate.innerHTML = `
-    <h3>Inicia sesión / acceso VIP</h3>
-    <p>Esta sección es exclusiva. Entra con tu cuenta VIP o, si tienes un código de acceso, úsalo para probar el asistente.</p>
-    ${msg ? `<p class="err">${msg}</p>` : ""}
-    ${supabaseBlock}
-    <label class="muted" style="font-size:.78rem;display:block;margin-bottom:6px">Código de acceso VIP</label>
+    <h3>Acceso VIP</h3>
+    <p>Hola <b>${esc(Auth.email())}</b>. El VIP incluye la tarjeta completa del día, el Top 3 de Máxima confianza y el Chat con análisis de partidos y de tu apuesta.</p>
+    ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
+    <p class="vip-soon">La suscripción VIP estará disponible muy pronto. Si ya tienes un código de acceso, úsalo aquí:</p>
     <input id="vip-code" placeholder="Pega tu código" autocomplete="off">
-    <button type="button" class="btn" onclick="vipUnlockCode()">Entrar con código</button>
-  `;
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" onclick="vipUnlockCode()">Entrar con código</button>
+    <button type="button" class="chip" onclick="logoutAll()">Cerrar sesión</button></div>`;
 }
-
 async function vipUnlockCode() {
-  const code = (document.getElementById("vip-code") || {}).value || "";
-  if (!code.trim()) return renderVipGate("Escribe un código de acceso.");
-  sessionStorage.setItem(VIP_TOKEN_KEY, code.trim());
+  const code = ((document.getElementById("vip-code") || {}).value || "").trim();
+  if (!code) return renderVipGate("Escribe un código de acceso.");
+  sessionStorage.setItem(VIP_CODE_KEY, code);
   const { res, data } = await vipFetch("/api/vip/me");
-  if (res.ok && data && data.ok) {
-    vipUnlocked = true;
-    showVipApp();
-    return;
-  }
-  sessionStorage.removeItem(VIP_TOKEN_KEY);
-  renderVipGate((data && (data.detail || data.message)) || "Código inválido o VIP aún no está habilitado en el servidor.");
-}
-
-async function ensureSupabase() {
-  if (supabaseClient) return supabaseClient;
-  if (!vipConfig.supabase || !vipConfig.supabase_url || !vipConfig.supabase_anon_key) return null;
-  if (!window.supabase) {
-    await new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
-  supabaseClient = window.supabase.createClient(vipConfig.supabase_url, vipConfig.supabase_anon_key);
-  return supabaseClient;
-}
-async function vipAfterSupabaseSession(session, fallback) {
-  const token = session && session.access_token;
-  if (!token) return renderVipGate(fallback || "No se pudo iniciar sesión.");
-  sessionStorage.setItem(VIP_TOKEN_KEY, token);
-  const { res, data } = await vipFetch("/api/vip/me");
-  if (res.ok && data && data.ok) {
-    vipUnlocked = true;
-    showVipApp();
-    return;
-  }
-  renderVipGate(res.status === 403 ? "Tu cuenta aún no tiene acceso VIP." : ((data && data.detail) || "No se pudo validar la sesión."));
-}
-async function vipEmailLogin() {
-  try {
-    const sb = await ensureSupabase();
-    const email = document.getElementById("vip-email").value.trim();
-    const password = document.getElementById("vip-pass").value;
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return renderVipGate(error.message);
-    await vipAfterSupabaseSession(data.session);
-  } catch (e) { renderVipGate(e.message || "Error al iniciar sesión"); }
-}
-async function vipEmailSignup() {
-  try {
-    const sb = await ensureSupabase();
-    const email = document.getElementById("vip-email").value.trim();
-    const password = document.getElementById("vip-pass").value;
-    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
-    if (error) return renderVipGate(error.message);
-    if (data.session) return vipAfterSupabaseSession(data.session);
-    renderVipGate("Cuenta creada. Revisa tu correo si pide confirmación y luego inicia sesión. El acceso VIP lo activa el administrador.");
-  } catch (e) { renderVipGate(e.message || "Error al crear la cuenta"); }
+  if (res.ok && data && data.ok) { vipUnlocked = true; showVipApp(); return; }
+  sessionStorage.removeItem(VIP_CODE_KEY);
+  renderVipGate((data && (data.detail || data.message)) || "Código inválido.");
 }
 
 function showVipApp() {
@@ -2027,12 +2290,7 @@ async function sendVipChat() {
 }
 
 
-if (/(access_token|type=signup|type=recovery|code=)/.test(window.location.hash + window.location.search)) {
-  openVip();
-}
-renderChips();
-setSport("football");
-loadLeague(DEFAULT_LEAGUE);
+bootGate();
 </script>
 </body>
 </html>
