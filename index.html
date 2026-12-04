@@ -1997,7 +1997,7 @@ function pickCard(p, i, opts) {
   opts = opts || {};
   const prob = num(p.model_prob) != null ? p.model_prob : p.hit_rate;
   const hour = p.kickoff ? String(p.kickoff).slice(11, 16) : "";
-  const league = p.sport === "nba" ? "NBA" : (p.league || "Fútbol");
+  const league = p.sport === "nba" ? "NBA" : ((p.league || "Fútbol") + (p.league_country ? " · " + p.league_country : ""));
   const logo = p.logo ? `<img src="${esc(p.logo)}" alt="" loading="lazy" onerror="this.remove()">` : "";
   const hitW = Math.max(0, Math.min(100, num(p.hit_rate) || 0));
   const reasonId = "rs-" + (opts.prefix || "p") + i;
