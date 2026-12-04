@@ -661,7 +661,7 @@
           <button type="button" class="ld-btn ld-ghost ld-full" onclick="landingAuth('signup')">Crear cuenta gratis</button>
         </div>
         <div class="ld-plan ld-vip">
-          <div class="ld-plan-name">HBA VIP <span class="ld-badge">Recomendado</span></div>
+          <div class="ld-plan-name">HBA VIP <span class="ld-badge">Plan completo</span></div>
           <div class="ld-price">9,99 <small>USD / mes</small></div>
           <ul><li>Todo lo del plan gratuito</li><li>Tarjeta diaria de picks (Top 3 de Máxima confianza)</li><li>Chat con IA: pregunta por cualquier partido</li><li>Análisis de partidos y de tu apuesta</li></ul>
           <button type="button" class="ld-btn ld-gold ld-full" onclick="landingAuth('signup', true)">Activar VIP</button>
@@ -793,6 +793,44 @@ function setStatus(msg, isErr) {
   el.className = isErr ? "err" : "hint";
   el.textContent = msg || "";
 }
+const LOAD_ERR = "No se pudo conectar con la fuente de datos, intenta de nuevo.";
+function setStatusRetry(msg, retry) {
+  const el = document.getElementById("status");
+  el.className = "err";
+  el.textContent = (msg || LOAD_ERR) + " ";
+  if (retry) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn"; b.textContent = "Reintentar";
+    b.style.cssText = "margin-left:8px;padding:4px 12px";
+    b.addEventListener("click", () => { setStatus(""); retry(); });
+    el.appendChild(b);
+  }
+}
+// Navigation snapshot: a failed load must put the previous screen (and state) back, never leave
+// the old player on screen while the internal state already points to the new one.
+function snapshotNav() {
+  const home = document.getElementById("home");
+  const frag = document.createDocumentFragment();
+  while (home.firstChild) frag.appendChild(home.firstChild);
+  return {
+    state: dashState, frag,
+    dashHidden: document.getElementById("dash").classList.contains("hidden"),
+    barHidden: document.getElementById("ft-toolbar").classList.contains("hidden"),
+  };
+}
+function restoreNav(snap) {
+  if (!snap) return;
+  const home = document.getElementById("home");
+  home.replaceChildren(snap.frag);
+  document.getElementById("dash").classList.toggle("hidden", snap.dashHidden);
+  dashState = snap.state;
+  if (dashState && !snap.barHidden) renderFtToolbar(dashState.kind);
+  else document.getElementById("ft-toolbar").classList.add("hidden");
+}
+function failLoad(snap, msg, retry) {
+  restoreNav(snap);
+  setStatusRetry(msg, retry);
+}
 function sparkSvg(values) {
   const nums = (values || []).map(v => Number(v.value)).filter(v => !Number.isNaN(v));
   if (nums.length < 2) return "";
@@ -900,6 +938,7 @@ async function runSearch(q, openFirst) {
   try {
     const endpoint = sport === "nba" ? "/api/nba/search" : "/api/football/search";
     const res = await fetch(`${API_BASE}${endpoint}?q=${encodeURIComponent(q)}`);
+    if (!res.ok) throw new Error("search " + res.status);
     const data = await res.json();
     const teams = data.teams || [];
     const players = data.players || [];
@@ -931,7 +970,7 @@ async function runSearch(q, openFirst) {
       });
     });
   } catch (e) {
-    suggestBox.innerHTML = `<div class="sg-item err">Error de conexión</div>`;
+    suggestBox.innerHTML = `<div class="sg-item err">${escapeHtml(LOAD_ERR)}</div>`;
     suggestBox.classList.add("open");
   }
 }
@@ -1000,18 +1039,24 @@ async function loadNbaHome() {
 async function openNbaTeam(id, name) {
   if (sport !== "nba") return;
   const seq = ++navSeq;
+  const snap = snapshotNav();
+  const prevChip = document.querySelector("#chips .chip.active");
+  const retry = () => openNbaTeam(id, name);
   document.getElementById("dash").classList.add("hidden");
   document.getElementById("ft-toolbar").classList.add("hidden");
   dashState = null;
   if (nbaTeams.length) renderNbaChips(id);
   setStatus(`Cargando plantilla de ${name}…`);
   const home = document.getElementById("home");
-  home.innerHTML = "";
   try {
     const res = await fetch(`${API_BASE}/api/nba/roster?team_id=${encodeURIComponent(id)}`);
     const data = await res.json();
     if (seq !== navSeq || sport !== "nba") return;
-    if (!res.ok) { setStatus(formatError(data), true); return; }
+    if (!res.ok) {
+      failLoad(snap, formatError(data), retry);
+      if (nbaTeams.length) renderNbaChips(prevChip && prevChip.dataset.id ? prevChip.dataset.id : undefined);
+      return;
+    }
     const team = data.team || { id, name };
     const players = data.players || [];
     setStatus(team.name || name);
@@ -1025,16 +1070,19 @@ async function openNbaTeam(id, name) {
         </div>`).join("") + `</div></div>`;
     home.querySelectorAll(".team-card").forEach(el => el.addEventListener("click", () => openNbaPlayer(el.dataset.id, el.dataset.name, el.dataset.team, false, el.dataset.teamName)));
   } catch (e) {
-    setStatus("Error de conexión. Si el servidor estaba dormido, inténtalo de nuevo.", true);
+    if (seq !== navSeq) return;
+    failLoad(snap, LOAD_ERR, retry);
+    if (nbaTeams.length) renderNbaChips(prevChip && prevChip.dataset.id ? prevChip.dataset.id : undefined);
   }
 }
 
 async function openNbaPlayer(id, name, teamId, keepToolbar, teamName, forceRefresh) {
   if (sport !== "nba") return;
   const seq = ++navSeq;
-  document.getElementById("home").innerHTML = "";
+  const snap = snapshotNav();
+  const retry = () => openNbaPlayer(id, name, teamId, keepToolbar, teamName, forceRefresh);
   document.getElementById("dash").classList.remove("hidden");
-  dashState = { kind: "nba", id, name, teamId, teamName: teamName || (dashState && dashState.teamName) };
+  dashState = { kind: "nba", id, name, teamId, teamName: teamName || (snap.state && snap.state.teamName) };
   renderFtToolbar("nba");
   const params = ftParams();
   const body = { player_id: id, player: name, last_n: params.last_n, include_ai: false };
@@ -1052,7 +1100,7 @@ async function openNbaPlayer(id, name, teamId, keepToolbar, teamName, forceRefre
     const res = await fetch(`${API_BASE}/api/nba/analyze/player`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(forceRefresh ? Object.assign({}, body, { refresh: true }) : body) });
     const data = await res.json();
     if (seq !== navSeq || sport !== "nba") return;
-    if (!res.ok) { if (!cached) setStatus(formatError(data), true); return; }
+    if (!res.ok) { if (!cached) failLoad(snap, formatError(data), retry); return; }
     if ((!(data.team && data.team.name)) && dashState.teamName) {
       data.team = Object.assign({}, data.team || {}, { name: dashState.teamName });
     }
@@ -1062,7 +1110,8 @@ async function openNbaPlayer(id, name, teamId, keepToolbar, teamName, forceRefre
     setStatus("");
     renderFromState();
   } catch (e) {
-    if (!cached) setStatus("Error de conexión. Si el servidor estaba dormido, inténtalo de nuevo.", true);
+    if (seq !== navSeq) return;
+    if (!cached) failLoad(snap, LOAD_ERR, retry);
   }
 }
 
@@ -1142,7 +1191,8 @@ function writeStatsCache(kind, body, data) {
 async function openTeam(id, name, keepToolbar) {
   if (sport !== "football") return;
   const seq = ++navSeq;
-  document.getElementById("home").innerHTML = "";
+  const snap = snapshotNav();
+  const retry = () => openTeam(id, name, keepToolbar);
   document.getElementById("dash").classList.remove("hidden");
   dashState = { kind: "team", id, name, opponent: ((document.getElementById("ft-opp")||{}).value||"").trim() };
   renderFtToolbar("team");
@@ -1161,7 +1211,7 @@ async function openTeam(id, name, keepToolbar) {
     const res = await fetch(`${API_BASE}/api/football/analyze/team`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
     const data = await res.json();
     if (seq !== navSeq || sport !== "football") return;
-    if (!res.ok) { setStatus(formatError(data), true); return; }
+    if (!res.ok) { if (!cached) failLoad(snap, formatError(data), retry); return; }
     if ((!(data.team && data.team.name)) && dashState.teamName) {
       data.team = Object.assign({}, data.team || {}, { name: dashState.teamName });
     }
@@ -1172,14 +1222,16 @@ async function openTeam(id, name, keepToolbar) {
     renderFromState();
     loadSquad(id);
   } catch (e) {
-    if (!cached) setStatus("Error de conexión. Si el servidor estaba dormido, inténtalo de nuevo.", true);
+    if (seq !== navSeq) return;
+    if (!cached) failLoad(snap, LOAD_ERR, retry);
   }
 }
 
 async function openPlayer(id, name, teamId, keepToolbar) {
   if (sport !== "football") return;
   const seq = ++navSeq;
-  document.getElementById("home").innerHTML = "";
+  const snap = snapshotNav();
+  const retry = () => openPlayer(id, name, teamId, keepToolbar);
   document.getElementById("dash").classList.remove("hidden");
   dashState = { kind: "player", id, name, teamId };
   renderFtToolbar("player");
@@ -1198,7 +1250,7 @@ async function openPlayer(id, name, teamId, keepToolbar) {
     const res = await fetch(`${API_BASE}/api/football/analyze/player`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
     const data = await res.json();
     if (seq !== navSeq || sport !== "football") return;
-    if (!res.ok) { if (!cached) setStatus(formatError(data), true); return; }
+    if (!res.ok) { if (!cached) failLoad(snap, formatError(data), retry); return; }
     if ((!(data.team && data.team.name)) && dashState.teamName) {
       data.team = Object.assign({}, data.team || {}, { name: dashState.teamName });
     }
@@ -1208,7 +1260,8 @@ async function openPlayer(id, name, teamId, keepToolbar) {
     setStatus("");
     renderFromState();
   } catch (e) {
-    if (!cached) setStatus("Error de conexión. Si el servidor estaba dormido, inténtalo de nuevo.", true);
+    if (seq !== navSeq) return;
+    if (!cached) failLoad(snap, LOAD_ERR, retry);
   }
 }
 
@@ -1295,11 +1348,14 @@ function clientRecommend(market) {
   } else if (hit >= 65 && avg != null && avg > line) lean = "OVER";
   else if (hit <= 35 && avg != null && avg < line) lean = "UNDER";
   else lean = "NEUTRAL";
+  // v19b: no clear trend = 1 star (never 3); stars grow with the distance from 50%.
+  const basis = (market.kind === "yesno" && market.yes_rate != null) ? market.yes_rate : hit;
+  const strength = Math.max(basis, 100 - basis);
   let conf;
-  if (games < 5) conf = 2;
-  else if (lean === "NEUTRAL") conf = (hit >= 45 && hit <= 55) ? 3 : 2;
-  else if ((Math.max(hit, 100 - hit) >= 75 && games >= 8) || (market.kind === "yesno" && (market.yes_rate >= 75 || market.yes_rate <= 25) && games >= 8)) conf = 5; // v19: symmetric OVER/UNDER
-  else if (hit >= 65 || hit <= 35) conf = 4;
+  if (games < 5) conf = 1;
+  else if (lean === "NEUTRAL") conf = strength >= 60 ? 2 : 1;
+  else if (strength >= 75 && games >= 8) conf = 5; // symmetric OVER/UNDER
+  else if (strength >= 65) conf = 4;
   else conf = 3;
   return { lean, confidence: conf, market: market.key, label: market.label, line: market.kind === "yesno" ? (market.side || market.line) : line, hit_rate: hit, avg };
 }
@@ -1563,9 +1619,11 @@ function renderFromState() {
     // a typed 33 becomes 33.5; the arrows/± move between .5 lines.
     const apply = () => {
       const key = inp.parentElement.dataset.key;
+      const pstats = dashState && dashState.payload && dashState.payload.stats;
+      if (!pstats || !pstats[key]) return; // no loaded player (e.g. a failed load): nothing to recompute
       const raw = String(inp.value || "").replace(",", ".");
       const n = Number(raw);
-      if (!raw || !Number.isFinite(n) || n <= 0) { inp.value = (dashState.payload.stats[key] || {}).line; return; }
+      if (!raw || !Number.isFinite(n) || n <= 0) { inp.value = (pstats[key] || {}).line; return; }
       const line = snapLine(n);
       if (line === Number((dashState.payload.stats[key] || {}).line)) { inp.value = line; return; }
       dashState.payload.stats[key] = recomputeMarket(dashState.payload.stats[key], line);
@@ -1586,6 +1644,7 @@ function renderFromState() {
     ev.stopPropagation();
     const key = btn.parentElement.dataset.key;
     const dir = Number(btn.dataset.dir);
+    if (!(dashState && dashState.payload && dashState.payload.stats && dashState.payload.stats[key])) return;
     const current = Number((dashState.payload.stats[key] || {}).line);
     const line = snapLine(current + dir);
     dashState.payload.stats[key] = recomputeMarket(dashState.payload.stats[key], line);
@@ -2070,7 +2129,7 @@ function planCardHtml(cfg) {
     : "Suscripción mensual con Paddle. Puedes cancelarla cuando quieras; el VIP sigue hasta el final del periodo pagado.";
   return `
     <div class="plan-card">
-      <div class="plan-top"><span class="plan-name">${esc(plan.name || "VIP mensual")}</span>${cfg && cfg.sandbox ? '<span class="plan-badge test">Modo prueba</span>' : '<span class="plan-badge">Recomendado</span>'}</div>
+      <div class="plan-top"><span class="plan-name">${esc(plan.name || "VIP mensual")}</span>${cfg && cfg.sandbox ? '<span class="plan-badge test">Modo prueba</span>' : '<span class="plan-badge">Plan completo</span>'}</div>
       <div class="plan-price">${fmtPlanPrice(plan)}</div>
       <ul class="plan-benefits">${benefits.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
       <button type="button" id="pay-btn" class="g-btn" ${on ? "" : "disabled"} onclick="startCheckout()">${on ? "Activar VIP" : "Pagos disponibles muy pronto"}</button>
@@ -2278,7 +2337,7 @@ function tierPill(p) {
   if (p.maxima_confianza) return '<span class="x-pill gold">★ Máxima confianza</span>';
   if (p.pick_mas_seguro) return '<span class="x-pill safe">◆ Pick más seguro del día · no es Máxima</span>';
   const c = Number(p.confidence || 0);
-  if (c >= 4) return '<span class="x-pill">Recomendado</span>';
+  if (c >= 4) return '<span class="x-pill">Tendencia sólida</span>';
   if (c >= 3) return '<span class="x-pill">Media</span>';
   return '<span class="x-pill">Con riesgo</span>';
 }
