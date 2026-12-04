@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HBA Sports Intelligence</title>
+  <title>HBA — Estadísticas de fútbol y NBA con análisis de IA</title>
+  <meta name="description" content="HBA es una plataforma web (SaaS) de estadísticas de fútbol y NBA y análisis de partidos con inteligencia artificial. Solo información: no aceptamos apuestas ni custodiamos fondos. Plan VIP 9,99 USD/mes.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HBA — Estadísticas de fútbol y NBA con análisis de IA">
+  <meta property="og:description" content="Estadísticas deportivas y análisis de partidos con IA. Herramienta de información, no aceptamos apuestas. +18.">
+  <meta property="og:url" content="https://www.hbabetting.com/">
+  <link rel="canonical" href="https://www.hbabetting.com/">
+  <script>try{if(localStorage.getItem("hba_auth_session_v1")||/access_token=/.test(location.hash))document.documentElement.classList.add("has-session")}catch(e){}</script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>■</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://hba-backend.onrender.com" crossorigin>
@@ -472,10 +479,210 @@
     @keyframes paySpin { to { transform: rotate(360deg); } }
     .vip-until { font-size: .7rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
     .vip-until.on { color: #ffd27a; }
+    /* ===== v19 public landing ===== */
+    #landing { position: relative; z-index: 10; min-height: 100vh; background: radial-gradient(900px 420px at 85% -10%, rgba(245,185,66,.12), transparent 60%), radial-gradient(700px 400px at -10% 30%, rgba(25,211,154,.08), transparent 60%), #070a12; color: var(--text); }
+    html.has-session #landing, body.in-auth #landing, body:not(.locked) #landing { display: none !important; }
+    #landing a { color: #ffd27a; }
+    .ld-wrap { max-width: 1100px; margin: 0 auto; padding: 0 18px; }
+    .ld-nav { position: sticky; top: 0; z-index: 5; background: rgba(7,10,18,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .ld-nav-in { display: flex; align-items: center; gap: 16px; padding-top: 10px; padding-bottom: 10px; }
+    .ld-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text) !important; }
+    .ld-brand b { display: block; letter-spacing: .14em; font-size: 1.05rem; } .ld-brand small { display: block; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+    .ld-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-weight: 900; color: #1a1305; background: linear-gradient(135deg, #ffd27a, #f5b942 55%, #c98d22); }
+    .ld-links { display: flex; gap: 18px; margin-left: auto; }
+    .ld-links a { color: var(--muted) !important; text-decoration: none; font-weight: 600; font-size: .86rem; } .ld-links a:hover { color: var(--text) !important; }
+    .ld-nav-cta { display: flex; gap: 8px; }
+    .ld-btn { display: inline-block; text-align: center; border-radius: 12px; padding: 9px 16px; font-weight: 800; font-size: .86rem; cursor: pointer; text-decoration: none; border: 1px solid transparent; font-family: inherit; }
+    .ld-gold { color: #1a1305 !important; background: linear-gradient(135deg, #ffd27a, #f5b942 60%, #d9a032); box-shadow: 0 8px 22px rgba(245,185,66,.2); }
+    .ld-ghost { color: var(--text) !important; background: transparent; border-color: #2a3550; }
+    .ld-big { padding: 14px 22px; font-size: 1rem; border-radius: 14px; } .ld-full { display: block; width: 100%; padding: 13px; font-size: .95rem; }
+    .ld-hero { padding: 54px 0 40px; }
+    .ld-pill { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #6ff0c6; border: 1px solid rgba(25,211,154,.4); border-radius: 999px; padding: 4px 12px; margin-bottom: 16px; }
+    #landing h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; max-width: 820px; margin-bottom: 16px; }
+    #landing h2 { font-size: clamp(1.4rem, 3.4vw, 2rem); margin-bottom: 10px; }
+    #landing h3 { font-size: 1rem; margin-bottom: 6px; }
+    .ld-lead { font-size: 1.04rem; line-height: 1.65; color: #cdd7ea; max-width: 780px; margin-bottom: 14px; }
+    .ld-info { max-width: 780px; border: 1px solid rgba(245,185,66,.4); background: rgba(245,185,66,.07); border-radius: 14px; padding: 12px 14px; font-size: .9rem; line-height: 1.55; color: #e8eefc; margin-bottom: 20px; }
+    .ld-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .ld-tiny { font-size: .76rem; color: var(--muted); line-height: 1.5; }
+    .ld-sec { padding: 44px 0; } .ld-alt { background: rgba(255,255,255,.025); border-top: 1px solid #1b2436; border-bottom: 1px solid #1b2436; }
+    .ld-sub { color: var(--muted); line-height: 1.6; max-width: 800px; margin-bottom: 22px; font-size: .95rem; }
+    .ld-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .ld-card { background: #10151f; border: 1px solid #222b3b; border-radius: 18px; padding: 18px; }
+    .ld-card p { color: #b7c3dc; font-size: .88rem; line-height: 1.55; }
+    .ld-ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; color: #1a1305; background: linear-gradient(135deg, #ffd27a, #f5b942); margin-bottom: 10px; }
+    .ld-ex { display: inline-block; font-size: .64rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #ffb4bf; border: 1px solid rgba(255,120,140,.45); border-radius: 999px; padding: 2px 8px; margin-right: 6px; }
+    .ld-panel { background: #10151f; border: 1px solid #222b3b; border-radius: 18px; padding: 14px 14px 12px; }
+    .ld-ph { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: .9rem; }
+    .ld-match { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: .88rem; margin-bottom: 12px; } .ld-match em { color: var(--muted); font-style: normal; font-weight: 600; }
+    .ld-form { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; font-size: .74rem; color: var(--muted); } .ld-form span { width: 84px; }
+    .ld-form i { font-style: normal; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: .66rem; font-weight: 800; color: #04221a; }
+    .ld-form i.w { background: #19d39a; } .ld-form i.d { background: #f5b942; } .ld-form i.l { background: #ff6d83; }
+    .ld-bar { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin: 12px 0 0; font-size: .74rem; color: #b7c3dc; }
+    .ld-bar div { grid-column: 1 / 3; height: 7px; border-radius: 99px; background: #1b2436; overflow: hidden; order: 3; } .ld-bar u { display: block; height: 100%; background: linear-gradient(90deg, #19d39a, #f5b942); }
+    .ld-bar b { color: #ffd27a; }
+    .ld-note { font-size: .72rem; color: var(--muted); line-height: 1.5; margin-top: 12px; }
+    .ld-pick { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid #1b2436; font-size: .86rem; } .ld-pick:first-of-type { border-top: 0; }
+    .ld-pick span { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; }
+    .ld-odd { text-align: right; } .ld-odd b { display: block; color: #ffd27a; font-size: 1.05rem; } .ld-odd span { font-size: .6rem; }
+    .ld-msg { font-size: .82rem; line-height: 1.5; padding: 9px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 92%; }
+    .ld-msg.u { background: #1a2742; margin-left: auto; } .ld-msg.a { background: #0a0e17; border: 1px solid #222b3b; color: #cdd7ea; }
+    .ld-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 820px; margin: 0 auto 14px; }
+    .ld-plan { background: #10151f; border: 1px solid #222b3b; border-radius: 20px; padding: 20px; }
+    .ld-plan.ld-vip { border-color: rgba(245,185,66,.5); background: linear-gradient(160deg, rgba(245,185,66,.1), #10151f 45%, rgba(25,211,154,.05)); }
+    .ld-plan-name { font-weight: 800; color: #ffd27a; font-size: 1.05rem; }
+    .ld-badge { font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #6ff0c6; border: 1px solid rgba(25,211,154,.45); border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+    .ld-price { font-size: 2rem; font-weight: 900; margin: 8px 0; } .ld-price small { font-size: .8rem; color: var(--muted); font-weight: 600; }
+    .ld-plan ul { list-style: none; margin: 8px 0 16px; padding: 0; } .ld-plan li { padding: 5px 0 5px 24px; position: relative; font-size: .88rem; color: #d3dcef; }
+    .ld-plan li::before { content: "✓"; position: absolute; left: 0; color: #19d39a; font-weight: 900; }
+    .ld-resp p { color: #cdd7ea; line-height: 1.65; max-width: 820px; font-size: .92rem; }
+    .ld-foot { padding: 28px 0 40px; text-align: center; color: var(--muted); font-size: .78rem; line-height: 1.7; }
+    .ld-foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-bottom: 10px; }
+    .ld-foot-links a { font-weight: 700; text-decoration: none; }
+    @media (max-width: 860px) { .ld-grid3 { grid-template-columns: 1fr; } .ld-plans { grid-template-columns: 1fr; } .ld-links { display: none; } .ld-nav-cta { margin-left: auto; } }
+    @media (max-width: 420px) { .ld-nav-cta .ld-ghost { display: none; } .ld-hero { padding-top: 34px; } }
+    .g-back { text-align: center; margin-top: 10px; }
   </style>
 </head>
 <body class="locked">
-  <div id="gate" role="main" aria-label="Acceso a HBA"></div>
+  <div id="gate" class="hidden" role="dialog" aria-label="Acceso a HBA"></div>
+<div id="landing" aria-label="HBA – Estadísticas deportivas y análisis con IA">
+  <header class="ld-nav">
+    <div class="ld-wrap ld-nav-in">
+      <a class="ld-brand" href="/" aria-label="HBA Sports Intelligence"><span class="ld-mark">H</span><span><b>HBA</b><small>Sports Intelligence</small></span></a>
+      <nav class="ld-links" aria-label="Secciones">
+        <a href="#que-es">Qué es</a><a href="#funciones">Funciones</a><a href="#ejemplo">Ejemplo</a><a href="#plan">Precio</a>
+      </nav>
+      <div class="ld-nav-cta">
+        <button type="button" class="ld-btn ld-ghost" onclick="landingAuth('login')">Iniciar sesión</button>
+        <button type="button" class="ld-btn ld-gold" onclick="landingAuth('signup')">Crear cuenta</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="ld-hero">
+    <div class="ld-wrap">
+      <span class="ld-pill">Fútbol · NBA · Análisis con IA</span>
+      <h1>Estadísticas de fútbol y NBA con análisis de inteligencia artificial</h1>
+      <p class="ld-lead">HBA (hbabetting.com) es una plataforma web por suscripción (SaaS) que reúne estadísticas deportivas y análisis de partidos con IA: forma de los equipos, enfrentamientos directos, tendencias de goles, córners y tarjetas, líneas de jugadores de la NBA y un asistente de chat que responde preguntas sobre cualquier partido.</p>
+      <p class="ld-info"><b>HBA es solo una herramienta de información.</b> No aceptamos apuestas, no custodiamos dinero de los usuarios, no ofrecemos cuotas propias ni pagamos premios, y no operamos ningún servicio de juegos de azar.</p>
+      <div class="ld-cta-row">
+        <button type="button" class="ld-btn ld-gold ld-big" onclick="landingAuth('signup')">Crear cuenta gratis</button>
+        <a class="ld-btn ld-ghost ld-big" href="#plan">Ver el plan VIP</a>
+      </div>
+      <p class="ld-tiny">Solo para mayores de 18 años. Plan gratuito disponible. Plan VIP: 9,99 USD al mes, cancela cuando quieras.</p>
+    </div>
+  </section>
+
+  <section id="que-es" class="ld-sec">
+    <div class="ld-wrap">
+      <h2>Qué es HBA</h2>
+      <p class="ld-sub">Una herramienta de consulta y análisis para quien sigue el deporte con datos. Tú ves las estadísticas y decides; HBA no te dice qué hacer con tu dinero y nunca garantiza resultados.</p>
+      <div class="ld-grid3">
+        <div class="ld-card"><div class="ld-ico">1</div><h3>Estadísticas claras</h3><p>Forma reciente, localía, historial entre equipos y promedios de goles, córners y tarjetas para ligas de Europa, América y Asia.</p></div>
+        <div class="ld-card"><div class="ld-ico">2</div><h3>Análisis con IA</h3><p>La IA resume los datos de cada partido en lenguaje simple y estima probabilidades, siempre como información y nunca como promesa.</p></div>
+        <div class="ld-card"><div class="ld-ico">3</div><h3>Tú decides</h3><p>HBA no recibe apuestas ni maneja dinero de juego. Es solo información, con avisos de uso responsable en todo el sitio.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="funciones" class="ld-sec ld-alt">
+    <div class="ld-wrap">
+      <h2>Qué puedes hacer</h2>
+      <div class="ld-grid3">
+        <div class="ld-card"><h3>⚽ Fútbol de más de 1.200 ligas</h3><p>Consulta ligas como Liga BetPlay, Premier League, La Liga, Champions League y Brasileirão, con tablas, partidos y estadísticas por equipo y jugador.</p></div>
+        <div class="ld-card"><h3>🏀 NBA y líneas de jugadores</h3><p>Elige a un jugador, pon la línea de puntos y mira su porcentaje de acierto real en los últimos partidos.</p></div>
+        <div class="ld-card"><h3>📊 Tendencias</h3><p>Goles, córners, tarjetas, remates de delanteros y rachas, con datos de temporadas completas.</p></div>
+        <div class="ld-card"><h3>✦ Chat con IA (VIP)</h3><p>Pregunta por cualquier partido o liga y recibe un análisis con datos, en español.</p></div>
+        <div class="ld-card"><h3>★ Tarjeta diaria (VIP)</h3><p>Cada día, una selección de partidos que cumplen los filtros de datos de HBA, con su nivel de confianza explicado.</p></div>
+        <div class="ld-card"><h3>🧾 Análisis de tu jugada (VIP)</h3><p>Describe tu selección y el asistente revisa los números que la respaldan o la contradicen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ejemplo" class="ld-sec">
+    <div class="ld-wrap">
+      <h2>Así se ve el producto</h2>
+      <p class="ld-sub"><span class="ld-ex">EJEMPLO ILUSTRATIVO</span> Los siguientes paneles usan equipos y cifras de muestra para mostrar el formato. No son datos reales ni recomendaciones. La aplicación real, los picks del día y el chat se muestran al iniciar sesión.</p>
+      <div class="ld-grid3 ld-demo">
+        <div class="ld-panel">
+          <div class="ld-ph"><b>Análisis de partido</b><span class="ld-ex">Ejemplo</span></div>
+          <div class="ld-match"><span>Atlético Norte</span><em>vs</em><span>Deportivo Sur</span></div>
+          <div class="ld-form"><span>Forma Norte</span><i class="w">G</i><i class="w">G</i><i class="d">E</i><i class="w">G</i><i class="l">P</i></div>
+          <div class="ld-form"><span>Forma Sur</span><i class="l">P</i><i class="d">E</i><i class="w">G</i><i class="l">P</i><i class="d">E</i></div>
+          <div class="ld-bar"><span>Goles por partido (prom.)</span><div><u style="width:62%"></u></div><b>2,6</b></div>
+          <div class="ld-bar"><span>Ambos anotan</span><div><u style="width:58%"></u></div><b>58%</b></div>
+          <div class="ld-bar"><span>Más de 8,5 córners</span><div><u style="width:71%"></u></div><b>71%</b></div>
+          <p class="ld-note">Cifras de muestra. En HBA se calculan con datos reales de cada liga.</p>
+        </div>
+        <div class="ld-panel">
+          <div class="ld-ph"><b>★ Tarjeta del día (VIP)</b><span class="ld-ex">Ejemplo</span></div>
+          <div class="ld-pick"><div><b>Más de 1,5 goles</b><span>Atlético Norte vs Deportivo Sur</span></div><div class="ld-odd"><b>1.45</b><span>cuota de ejemplo</span></div></div>
+          <div class="ld-pick"><div><b>Más de 7,5 córners</b><span>Club Azul vs Club Rojo</span></div><div class="ld-odd"><b>1.60</b><span>cuota de ejemplo</span></div></div>
+          <div class="ld-pick"><div><b>Doble oportunidad 1X</b><span>Real Costa vs Unión Valle</span></div><div class="ld-odd"><b>1.38</b><span>cuota de ejemplo</span></div></div>
+          <p class="ld-note">Formato ilustrativo, no es un pick real. Ningún pick es seguro. Las cuotas las fija el operador que tú elijas; HBA no las ofrece.</p>
+        </div>
+        <div class="ld-panel">
+          <div class="ld-ph"><b>✦ Chat con IA (VIP)</b><span class="ld-ex">Ejemplo</span></div>
+          <div class="ld-msg u">¿Cómo llega Atlético Norte de local?</div>
+          <div class="ld-msg a">En sus últimos 5 partidos como local suma 4 victorias y 1 empate, con 2,2 goles a favor por partido. Su rival visitante perdió 3 de sus últimos 5. Son datos de muestra: ninguna tendencia garantiza un resultado.</div>
+          <div class="ld-msg u">¿Y los córners?</div>
+          <div class="ld-msg a">Promedio combinado de 9,4 córners por partido en esta muestra (ejemplo).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como" class="ld-sec ld-alt">
+    <div class="ld-wrap">
+      <h2>Cómo funciona</h2>
+      <div class="ld-grid3">
+        <div class="ld-card"><div class="ld-ico">1</div><h3>Crea tu cuenta</h3><p>Regístrate con tu correo, confirma tu email y acepta los términos. Es gratis y solo para mayores de 18.</p></div>
+        <div class="ld-card"><div class="ld-ico">2</div><h3>Explora las estadísticas</h3><p>Entra a ligas, equipos y jugadores de fútbol y NBA con el plan gratuito.</p></div>
+        <div class="ld-card"><div class="ld-ico">3</div><h3>Activa el VIP si quieres más</h3><p>Suscripción mensual con tarjeta de picks, chat con IA y análisis de tu jugada. Cancela cuando quieras.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plan" class="ld-sec">
+    <div class="ld-wrap">
+      <h2>Plan y precio</h2>
+      <p class="ld-sub">Un solo producto de pago, con precio fijo y sin costos ocultos.</p>
+      <div class="ld-plans">
+        <div class="ld-plan">
+          <div class="ld-plan-name">Gratis</div>
+          <div class="ld-price">0 <small>USD</small></div>
+          <ul><li>Estadísticas de equipos y jugadores</li><li>Consulta de ligas de fútbol y NBA</li></ul>
+          <button type="button" class="ld-btn ld-ghost ld-full" onclick="landingAuth('signup')">Crear cuenta gratis</button>
+        </div>
+        <div class="ld-plan ld-vip">
+          <div class="ld-plan-name">HBA VIP <span class="ld-badge">Recomendado</span></div>
+          <div class="ld-price">9,99 <small>USD / mes</small></div>
+          <ul><li>Todo lo del plan gratuito</li><li>Tarjeta diaria de picks (Top 3 de Máxima confianza)</li><li>Chat con IA: pregunta por cualquier partido</li><li>Análisis de partidos y de tu apuesta</li></ul>
+          <button type="button" class="ld-btn ld-gold ld-full" onclick="landingAuth('signup', true)">Activar VIP</button>
+          <p class="ld-note">Crea tu cuenta o inicia sesión y luego continúa al pago seguro. Suscripción mensual cobrada por Paddle (comerciante de registro); se renueva cada mes hasta que la canceles. Sin reembolsos por periodos parciales, salvo lo que exige la ley; ver <a href="/reembolsos">política de reembolsos</a>.</p>
+        </div>
+      </div>
+      <p class="ld-tiny" style="text-align:center">Detalle completo en <a href="/precios">Precios</a>.</p>
+    </div>
+  </section>
+
+  <section class="ld-sec ld-alt">
+    <div class="ld-wrap ld-resp">
+      <h2>Uso responsable</h2>
+      <p>HBA ofrece información estadística, no asesoría financiera ni garantía de resultados. Ningún análisis, probabilidad o pick es seguro. Si decides apostar en un operador autorizado, hazlo solo con dinero que puedas permitirte perder. <b>+18. Apuesta bajo tu propia responsabilidad.</b></p>
+    </div>
+  </section>
+
+  <footer class="ld-foot">
+    <div class="ld-wrap">
+      <div class="ld-foot-links"><a href="/precios">Precios</a><a href="/terminos">Términos y Condiciones</a><a href="/privacidad">Política de Privacidad</a><a href="/reembolsos">Reembolsos</a><a href="mailto:soporte@hbabetting.com">soporte@hbabetting.com</a></div>
+      <p><b>+18. Apuesta bajo tu propia responsabilidad.</b> HBA es una herramienta de información y estadísticas: no acepta apuestas, no custodia fondos y nada es seguro.</p>
+      <p>© HBA · hbabetting.com · Contacto: <a href="mailto:soporte@hbabetting.com">soporte@hbabetting.com</a></p>
+    </div>
+  </footer>
+</div>
+
   <div id="doc-modal" class="hidden" role="dialog" aria-modal="true"><div class="doc-sheet"><div class="doc-bar"><span>Documento legal</span><button type="button" onclick="closeDoc()">Cerrar</button></div><div id="doc-body"></div></div></div>
   <header class="topbar">
     <div class="brand">
@@ -1511,6 +1718,9 @@ function unlockSite() {
   startApp();
   handlePayReturn();
   refreshVipBadge();
+  try {
+    if (localStorage.getItem("hba_want_vip")) { localStorage.removeItem("hba_want_vip"); setTimeout(() => { try { openVip(); } catch (e) {} }, 600); }
+  } catch (e) {}
 }
 function startApp() {
   if (appStarted) return;
@@ -1532,6 +1742,7 @@ const GATE_FOOT = `
     <b>+18. Apuesta bajo tu propia responsabilidad.</b> HBA es solo información y estadísticas; nada es seguro.
   </div>`;
 function gateShell(inner) {
+  gateEl().classList.remove("hidden"); document.body.classList.add("in-auth");
   gateEl().innerHTML = `
     <div class="g-wrap">
       <div class="g-brand"><div class="g-mark">H</div><div><b>HBA</b><span>Sports Intelligence</span></div></div>
@@ -1565,6 +1776,8 @@ function renderGateForm(mode, note) {
   document.getElementById("g-email").addEventListener("input", updateGateBtn);
   document.getElementById("g-pass").addEventListener("input", updateGateBtn);
   updateGateBtn();
+  const gc = document.querySelector("#gate .g-card");
+  if (gc) gc.insertAdjacentHTML("beforeend", '<div class="g-back"><button type="button" class="g-link" onclick="showLanding()">← Volver al inicio</button></div>');
 }
 function updateGateBtn() {
   const btn = document.getElementById("gate-btn");
@@ -1667,9 +1880,30 @@ async function logoutAll() {
   closeVip();
   location.reload();
 }
+/* ---- public landing (logged-out visitors) ---- */
+function showLanding() {
+  document.documentElement.classList.remove("has-session");
+  document.body.classList.remove("in-auth");
+  document.body.classList.add("locked");
+  gateEl().classList.add("hidden");
+  gateEl().innerHTML = "";
+  window.scrollTo(0, 0);
+  // Paddle default payment link (?pay=paddle&_ptxn=txn_…) must open checkout even without a session.
+  const q = new URLSearchParams(location.search);
+  if (q.get("pay") === "paddle" && /^txn_[a-z0-9]+$/i.test(q.get("_ptxn") || "")) {
+    const txn = q.get("_ptxn");
+    history.replaceState(null, "", location.pathname);
+    openPaddleCheckout(txn);
+  }
+}
+function landingAuth(mode, wantVip) {
+  try { if (wantVip) localStorage.setItem("hba_want_vip", "1"); } catch (e) {}
+  lockSite();
+  renderGateForm(mode || "signup");
+  window.scrollTo(0, 0);
+}
 async function bootGate() {
   sessionStorage.removeItem(VIP_TOKEN_KEY);
-  lockSite();
   // Links from the confirmation / recovery emails carry the session in the URL hash.
   const h = new URLSearchParams(location.hash.replace(/^#/, ""));
   if (h.get("access_token")) {
@@ -1683,9 +1917,10 @@ async function bootGate() {
     if (type === "recovery") return renderGateReset();
   }
   Auth.load();
-  if (!Auth.session) return renderGateForm("login");
+  if (!Auth.session) return showLanding();
+  lockSite();
   const t = await Auth.token().catch(() => null);
-  if (!t) return renderGateForm("login");
+  if (!t) return showLanding();
   if (!Auth.session.user) {
     try { const { res, data } = await Auth.call("/auth/v1/user", "GET", null, t); if (res.ok) { Auth.session.user = data; Auth.save(Auth.session); } } catch (e) {}
   }
